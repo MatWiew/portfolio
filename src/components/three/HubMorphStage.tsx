@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
-import { buildHyperDevkitAssembly } from "@/lib/devkit3d";
+import { buildHyperCpuAssembly } from "@/lib/cpu3d";
 import { generateNaca4, nacaToSvgPath } from "@/lib/naca";
 import { buildNacaWingGeometry, createPressureShaderMaterial } from "@/lib/naca3d";
 import {
@@ -17,6 +17,7 @@ import {
   isMobileViewport,
   observeScrollProgress,
   prefersReducedMotion,
+  stepCriticallyDamped,
 } from "@/lib/threeUtils";
 import { useWorld } from "../WorldProvider";
 
@@ -45,12 +46,17 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
   const activeMode: StageMode =
     hoveredWorld && hoveredWorld !== "hub" ? hoveredWorld : manualMode;
   const activeModeRef = useRef<StageMode>(activeMode);
+  const hoveredWorldRef = useRef(hoveredWorld);
   const wireframeRef = useRef(wireframe);
   const pausedRef = useRef(paused);
 
   useEffect(() => {
     activeModeRef.current = activeMode;
   }, [activeMode]);
+
+  useEffect(() => {
+    hoveredWorldRef.current = hoveredWorld;
+  }, [hoveredWorld]);
 
   useEffect(() => {
     wireframeRef.current = wireframe;
@@ -208,14 +214,14 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     root.add(mechGroup);
 
     // ------------------------------------------------------------------
-    // 2. IT GROUP — Shared 7-Layer Hyperrealistic Exploded DevKit
-    //    (neoconda.com tier, unified with /it)
+    // 2. IT GROUP — Shared 7-Layer Hyper-Detailed Exploded Processor
+    //    (Compact 0.0 at rest -> smooth critically damped 1.0 on hover/scroll)
     // ------------------------------------------------------------------
     const itGroup = new THREE.Group();
-    const devkit = buildHyperDevkitAssembly();
-    devkit.root.scale.setScalar(0.84);
-    devkit.root.rotation.set(0.28, -0.62, 0.04);
-    itGroup.add(devkit.root);
+    const cpu = buildHyperCpuAssembly();
+    cpu.root.scale.setScalar(0.84);
+    cpu.root.rotation.set(0.36, -0.6, 0.04);
+    itGroup.add(cpu.root);
     itGroup.scale.setScalar(0.001);
     itGroup.visible = false;
     root.add(itGroup);
@@ -270,6 +276,32 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     let scrollProgress = 0;
     let inView = true;
 
+    // Zero-bounce CPU explosion state with Schmitt-trigger proximity hover
+    let cpuExplode = 0.0;
+    let cpuExplodeVel = 0.0;
+    let isPointerNearCenter = false;
+    let isDragging = false;
+    let cpuLeaveTimer: number | null = null;
+
+    const clearCpuLeaveTimer = () => {
+      if (cpuLeaveTimer !== null) {
+        window.clearTimeout(cpuLeaveTimer);
+        cpuLeaveTimer = null;
+      }
+    };
+
+    const onHeroPointerDown = () => {
+      clearCpuLeaveTimer();
+      isDragging = true;
+      isPointerNearCenter = true;
+    };
+    const onHeroPointerUp = () => {
+      isDragging = false;
+    };
+    renderer.domElement.addEventListener("pointerdown", onHeroPointerDown);
+    window.addEventListener("pointerup", onHeroPointerUp);
+    window.addEventListener("pointercancel", onHeroPointerUp);
+
     const cleanupDrag = attachOrbitDrag(
       renderer.domElement,
       (dx, dy) => {
@@ -279,10 +311,23 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       (nx, ny) => {
         hoverX = nx;
         hoverY = ny;
+        clearCpuLeaveTimer();
+        const dist = Math.hypot(nx * 1.15, ny);
+        if (isDragging || dist < 0.58) {
+          isPointerNearCenter = true;
+        } else if (dist > 0.82) {
+          isPointerNearCenter = false;
+        }
       },
       () => {
         hoverX = 0;
         hoverY = 0;
+        if (isDragging) return;
+        clearCpuLeaveTimer();
+        cpuLeaveTimer = window.setTimeout(() => {
+          isPointerNearCenter = false;
+          cpuLeaveTimer = null;
+        }, 140);
       }
     );
 
@@ -340,7 +385,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       wingWireOverlay.visible = wf;
       wingCpMat.uniforms.uTime.value = elapsed;
       polyMat.wireframe = wf;
-      devkit.setWireframe(wf);
+      cpu.setWireframe(wf);
 
       yawOffset = THREE.MathUtils.lerp(
         yawOffset,
@@ -379,8 +424,20 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       }
 
       if (itGroup.visible) {
-        const exp = 0.62 + 0.16 * Math.sin(elapsed * 1.3) + Math.abs(hoverY) * 0.2 + Math.max(0, scrollProgress) * 0.16;
-        devkit.setExplosion(exp, elapsed);
+        const scrollExp = THREE.MathUtils.smoothstep(scrollProgress, 0.08, 0.65);
+        const targetCpuExp = Math.max(
+          isPointerNearCenter || hoveredWorldRef.current === "it" ? 1.0 : 0.0,
+          scrollExp
+        );
+        const stepped = stepCriticallyDamped(cpuExplode, cpuExplodeVel, targetCpuExp, 5.0, dt);
+        cpuExplode = THREE.MathUtils.clamp(stepped.value, 0.0, 1.0);
+        cpuExplodeVel = cpuExplode === 0.0 || cpuExplode === 1.0 ? 0.0 : stepped.velocity;
+        cpu.setExplosion(cpuExplode, elapsed);
+      } else if (cpuExplode !== 0.0) {
+        // Reset smoothly to compact when hidden so next switch starts sealed
+        cpuExplode = 0.0;
+        cpuExplodeVel = 0.0;
+        cpu.setExplosion(0.0, elapsed);
       }
 
       if (tutorGroup.visible) {
@@ -404,13 +461,17 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     });
 
     return () => {
+      clearCpuLeaveTimer();
+      renderer.domElement.removeEventListener("pointerdown", onHeroPointerDown);
+      window.removeEventListener("pointerup", onHeroPointerUp);
+      window.removeEventListener("pointercancel", onHeroPointerUp);
       renderer.setAnimationLoop(null);
       observer.disconnect();
       resizeObserver.disconnect();
       cleanupDrag();
       cleanupScroll();
       timer.dispose();
-      devkit.dispose();
+      cpu.dispose();
       wingCpMat.dispose();
       wingCarbonMat.dispose();
       disposeObject3D(root);

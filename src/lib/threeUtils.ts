@@ -300,3 +300,24 @@ export function observeScrollProgress(
     window.removeEventListener("resize", schedule);
   };
 }
+
+/**
+ * Exact closed-form critically damped spring step (ζ = 1.0).
+ * Zero overshoot, zero oscillation, smooth continuous velocity even if target flips mid-motion.
+ */
+export function stepCriticallyDamped(
+  current: number,
+  velocity: number,
+  target: number,
+  omega: number,
+  dt: number
+): { value: number; velocity: number } {
+  const safeDt = Math.min(Math.max(dt, 0), 0.05);
+  const exp = Math.exp(-omega * safeDt);
+  const delta = current - target;
+  const temp = (velocity + omega * delta) * safeDt;
+  return {
+    value: target + (delta + temp) * exp,
+    velocity: (velocity - omega * temp) * exp,
+  };
+}

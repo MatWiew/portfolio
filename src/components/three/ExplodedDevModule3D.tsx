@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Locale } from "@/content/types";
-import { buildHyperDevkitAssembly } from "@/lib/devkit3d";
+import { buildHyperCpuAssembly } from "@/lib/cpu3d";
 import {
   attachOrbitDrag,
   createStudioEnvironment,
@@ -11,6 +11,7 @@ import {
   getCappedPixelRatio,
   observeScrollProgress,
   prefersReducedMotion,
+  stepCriticallyDamped,
 } from "@/lib/threeUtils";
 
 interface CalloutSpec {
@@ -22,52 +23,54 @@ const LEFT_CALLOUTS: CalloutSpec[] = [
   {
     top: "20%",
     label: {
-      pl: '3" wyświetlacz OLED & taśma Kapton FPC',
-      en: '3" OLED display & Kapton FPC ribbon',
+      pl: "Niklowany odpromiennik IHS (miedź CNC)",
+      en: "Nickel-plated copper IHS",
     },
   },
   {
-    top: "49%",
+    top: "40%",
     label: {
-      pl: "Enkoder taktylny & obudowa CNC",
-      en: "Tactile encoder & CNC enclosure",
+      pl: "Lutowany interfejs TIM (ind-złoto)",
+      en: "Indium-gold solder TIM",
     },
   },
   {
-    top: "77%",
+    top: "64%",
     label: {
-      pl: "Ogniwo zasilania Li-Po",
-      en: "High-capacity Li-Po battery cell",
+      pl: "12-warstwowy substrat & pierścień MLCC",
+      en: "12-layer substrate & MLCC ring",
     },
   },
 ];
 
 const RIGHT_CALLOUTS: CalloutSpec[] = [
   {
-    top: "25%",
+    top: "30%",
     label: {
-      pl: "3× złącza SMA RF & radiator BGA",
-      en: "Triple SMA RF & BGA heatsink",
+      pl: "4× chiplet CCD + rdzeń I/O (5nm)",
+      en: "4× compute CCD + I/O die (5nm)",
     },
   },
   {
-    top: "54%",
+    top: "52%",
     label: {
-      pl: "20-pin GPIO & port USB-C",
-      en: "20-pin GPIO & USB-C I/O",
+      pl: "Krzemowy interposer 2.5D & wypustki C4",
+      en: "2.5D silicon interposer & C4 bumps",
     },
   },
   {
-    top: "74%",
+    top: "76%",
     label: {
-      pl: "Slot M.2 & matryca elementów SMD",
-      en: "High-speed M.2 & SMD array",
+      pl: "Złota matryca LGA & gniazdo CNC",
+      en: "Gold LGA pad array & CNC socket",
     },
   },
 ];
 
 export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const leftCalloutsRef = useRef<HTMLDivElement>(null);
+  const rightCalloutsRef = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
 
@@ -109,49 +112,85 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 45);
-    camera.position.set(0, 0.25, 7.15);
+    camera.position.set(0, 0.25, 6.85);
     camera.lookAt(0, -0.02, 0);
 
-    // High-contrast studio lighting for satin CNC shells, brass SMA nuts, silver RF shields & matte PCBs
+    // High-contrast studio lighting for brushed nickel IHS, iridescent silicon dies, gold LGA pads & anodized socket
     scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.25);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
     keyLight.position.set(5, 7, 5);
     scene.add(keyLight);
     const fillLight = new THREE.DirectionalLight(0xdce8ff, 1.15);
     fillLight.position.set(-5, 3, 4);
     scene.add(fillLight);
-    const rimLight = new THREE.DirectionalLight(0xffcf88, 0.85);
-    rimLight.position.set(4, -2, -5);
-    scene.add(rimLight);
-    const cobaltUnder = new THREE.DirectionalLight(0x0033ff, 0.75);
+    const warmRim = new THREE.DirectionalLight(0xffd07a, 0.9);
+    warmRim.position.set(4, -2, -5);
+    scene.add(warmRim);
+    const cobaltUnder = new THREE.DirectionalLight(0x0033ff, 0.72);
     cobaltUnder.position.set(-3, -4, 1);
     scene.add(cobaltUnder);
 
-    const devkit = buildHyperDevkitAssembly();
-    devkit.root.scale.setScalar(1.0);
-    scene.add(devkit.root);
+    const cpu = buildHyperCpuAssembly();
+    cpu.root.scale.setScalar(1.0);
+    scene.add(cpu.root);
 
     let yaw = -0.62;
-    let pitch = 0.28;
+    let pitch = 0.42;
     let targetYaw = -0.62;
-    let targetPitch = 0.28;
-    let isHovered = false;
+    let targetPitch = 0.42;
     let scrollProgress = 0;
 
-    let explode = 0.8;
-    let explodeVel = 0;
+    // Zero-bounce critically damped state starting at 0.0 (100% solid, sealed, compact CPU)
+    let explode = 0.0;
+    let explodeVel = 0.0;
+
+    // Schmitt-trigger proximity hover (eliminates edge chatter & mid-model collapse)
+    let hoverActive = false;
+    let isDragging = false;
+    let leaveTimer: number | null = null;
+
+    const clearLeaveTimer = () => {
+      if (leaveTimer !== null) {
+        window.clearTimeout(leaveTimer);
+        leaveTimer = null;
+      }
+    };
+
+    const onPointerDown = () => {
+      clearLeaveTimer();
+      isDragging = true;
+      hoverActive = true;
+    };
+    const onPointerUp = () => {
+      isDragging = false;
+    };
+    renderer.domElement.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
 
     const cleanupDrag = attachOrbitDrag(
       renderer.domElement,
       (dx, dy) => {
         targetYaw += dx * 0.008;
-        targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.006, -0.25, 0.85);
+        targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.006, 0.06, 1.05);
+      },
+      (nx, ny) => {
+        clearLeaveTimer();
+        // Elliptical distance centered on the processor
+        const dist = Math.hypot(nx * 1.15, ny);
+        if (isDragging || dist < 0.56) {
+          hoverActive = true;
+        } else if (dist > 0.78) {
+          hoverActive = false;
+        }
       },
       () => {
-        isHovered = true;
-      },
-      () => {
-        isHovered = false;
+        if (isDragging) return;
+        clearLeaveTimer();
+        leaveTimer = window.setTimeout(() => {
+          hoverActive = false;
+          leaveTimer = null;
+        }, 140);
       }
     );
 
@@ -190,21 +229,33 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
       const dt = Math.min(timer.getDelta(), 0.05);
       elapsed += dt;
 
-      // Damped spring explosion reacting smoothly to hover & scroll
-      const targetExplode = isHovered
-        ? 0.98
-        : THREE.MathUtils.clamp(0.76 + (scrollProgress + 0.2) * 0.24, 0.6, 1.0);
-      const force = (targetExplode - explode) * 95 - explodeVel * 15;
-      explodeVel += force * dt;
-      explode = THREE.MathUtils.clamp(explode + explodeVel * dt, 0.55, 1.04);
+      // Monotonic target: closed (0.0) at rest, fully exploded (1.0) on hover or scroll
+      const scrollExplode = THREE.MathUtils.smoothstep(scrollProgress, 0.06, 0.62);
+      const targetExplode = Math.max(hoverActive ? 1.0 : 0.0, scrollExplode);
 
-      devkit.setExplosion(explode, elapsed);
+      const stepped = stepCriticallyDamped(explode, explodeVel, targetExplode, 5.0, dt);
+      explode = THREE.MathUtils.clamp(stepped.value, 0.0, 1.0);
+      explodeVel = explode === 0.0 || explode === 1.0 ? 0.0 : stepped.velocity;
 
-      yaw = THREE.MathUtils.lerp(yaw, targetYaw + scrollProgress * 0.26, 1 - Math.exp(-6.5 * dt));
-      pitch = THREE.MathUtils.lerp(pitch, targetPitch + scrollProgress * 0.08, 1 - Math.exp(-6.5 * dt));
-      devkit.root.rotation.y = yaw + Math.sin(elapsed * 0.36) * 0.045;
-      devkit.root.rotation.x = pitch;
-      devkit.root.rotation.z = 0.04;
+      cpu.setExplosion(explode, elapsed);
+
+      // Smoothly reveal flanking callouts directly via DOM refs as CPU explodes
+      const calloutOpacity = THREE.MathUtils.smoothstep(explode, 0.45, 0.88);
+      const slidePx = (1 - calloutOpacity) * 14;
+      if (leftCalloutsRef.current) {
+        leftCalloutsRef.current.style.opacity = calloutOpacity.toFixed(3);
+        leftCalloutsRef.current.style.transform = `translate3d(${(-slidePx).toFixed(1)}px, 0, 0)`;
+      }
+      if (rightCalloutsRef.current) {
+        rightCalloutsRef.current.style.opacity = calloutOpacity.toFixed(3);
+        rightCalloutsRef.current.style.transform = `translate3d(${slidePx.toFixed(1)}px, 0, 0)`;
+      }
+
+      yaw = THREE.MathUtils.lerp(yaw, targetYaw + scrollProgress * 0.24, 1 - Math.exp(-6.5 * dt));
+      pitch = THREE.MathUtils.lerp(pitch, targetPitch + scrollProgress * 0.06, 1 - Math.exp(-6.5 * dt));
+      cpu.root.rotation.y = yaw + Math.sin(elapsed * 0.34) * 0.035;
+      cpu.root.rotation.x = pitch;
+      cpu.root.rotation.z = 0.03;
 
       renderer.render(scene, camera);
       if (!drawnOnce) {
@@ -214,13 +265,17 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
     });
 
     return () => {
+      clearLeaveTimer();
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       renderer.setAnimationLoop(null);
       observer.disconnect();
       resizeObserver.disconnect();
       cleanupDrag();
       cleanupScroll();
       timer.dispose();
-      devkit.dispose();
+      cpu.dispose();
       env.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {
@@ -231,7 +286,7 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
 
   return (
     <section
-      aria-label={locale === "pl" ? "Model 3D architektury sprzętu" : "3D exploded hardware architecture"}
+      aria-label={locale === "pl" ? "Model 3D architektury procesora" : "3D exploded processor architecture"}
       className="relative mx-auto w-full py-2 sm:py-4"
     >
       {/* Subtle radially masked technical grid directly on #e6e2d6 surface */}
@@ -252,19 +307,22 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
 
         {(!ready || fallbackMode) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs uppercase text-[#4b4942]">
-            MW-DEVKIT · 7-Layer CAD Assembly
+            MW-X9 · 64-Core Chiplet Processor
           </div>
         )}
 
-        {/* Left flanking neoconda.com-style callouts (desktop) */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[23%] lg:block">
+        {/* Left flanking callouts (fade in smoothly only while exploded) */}
+        <div
+          ref={leftCalloutsRef}
+          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[24%] opacity-0 will-change-transform lg:block"
+        >
           {LEFT_CALLOUTS.map((item) => (
             <div
               key={item.label.en}
               className="absolute right-0 flex w-full items-center justify-end gap-3"
               style={{ top: item.top, transform: "translateY(-50%)" }}
             >
-              <span className="max-w-[165px] text-right font-mono text-[10px] font-semibold leading-snug tracking-[0.08em] uppercase text-[#20201d]">
+              <span className="max-w-[175px] text-right font-mono text-[10px] font-semibold leading-snug tracking-[0.08em] uppercase text-[#20201d]">
                 {item.label[locale]}
               </span>
               <span className="flex items-center" aria-hidden="true">
@@ -275,8 +333,11 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
           ))}
         </div>
 
-        {/* Right flanking neoconda.com-style callouts (desktop) */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[23%] lg:block">
+        {/* Right flanking callouts (fade in smoothly only while exploded) */}
+        <div
+          ref={rightCalloutsRef}
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[24%] opacity-0 will-change-transform lg:block"
+        >
           {RIGHT_CALLOUTS.map((item) => (
             <div
               key={item.label.en}
@@ -287,7 +348,7 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
                 <span className="block h-1.5 w-1.5 rounded-full bg-[#0033ff]" />
                 <span className="block h-px w-14 bg-[#0e0e0e]/35 xl:w-20" />
               </span>
-              <span className="max-w-[165px] text-left font-mono text-[10px] font-semibold leading-snug tracking-[0.08em] uppercase text-[#20201d]">
+              <span className="max-w-[175px] text-left font-mono text-[10px] font-semibold leading-snug tracking-[0.08em] uppercase text-[#20201d]">
                 {item.label[locale]}
               </span>
             </div>
