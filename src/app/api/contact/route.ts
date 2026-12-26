@@ -2,134 +2,120 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 
-// ─────────────────────────────────────────────────────────────────────────
-// KONFIGURACJA — zmienne środowiskowe (ustaw je w Vercel → Project →
-// Settings → Environment Variables, oraz lokalnie w .env.local):
-//
-//   RESEND_API_KEY      — klucz API z resend.com/api-keys
-//   CONTACT_TO_EMAIL    — adres, na który trafiają wiadomości z formularza
-//                          (domyślnie: kontakt@mateuszwiewiora.pl)
-//   CONTACT_FROM_EMAIL  — adres "From" używany do wysyłki (musi być z domeny
-//                          zweryfikowanej w Resend, np. wiadomosci@mateuszwiewiora.pl)
-//
-// Resend wymaga zweryfikowanej domeny do wysyłki produkcyjnej — w trybie
-// testowym (bez własnej domeny) można wysyłać tylko z "onboarding@resend.dev"
-// i tylko na adres właściciela konta Resend.
-// ─────────────────────────────────────────────────────────────────────────
-
-let resendClient: Resend | null = null;
-function getResendClient(): Resend | null {
-  if (!process.env.RESEND_API_KEY) return null;
-  if (!resendClient) resendClient = new Resend(process.env.RESEND_API_KEY);
-  return resendClient;
-}
-
-const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "kontakt@mateuszwiewiora.pl";
-const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
-
-const ContactSchema = z.object({
-  name: z.string().trim().min(2, "Imię musi mieć co najmniej 2 znaki.").max(80),
-  email: z.string().trim().email("Podaj prawidłowy adres e-mail."),
-  topic: z.string().trim().min(1).max(120).optional(),
-  msg: z.string().trim().min(10, "Wiadomość musi mieć co najmniej 10 znaków.").max(5000),
+const contactSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(180),
+  topic: z.enum(["job", "engineering", "tutoring", "other"]),
+  message: z.string().trim().min(10).max(4000),
+  website: z.string().max(200).optional(), // honeypot
+  locale: z.enum(["en", "pl"]).optional(),
 });
 
-// Proste escapowanie HTML, by treść formularza nie mogła wstrzyknąć znaczników
-function escapeHtml(input: string) {
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
+const TOPIC_LABELS: Record<string, string> = {
+  job: "Job / Internship",
+  engineering: "Engineering project",
+  tutoring: "Tutoring",
+  other: "Other",
+};
+
+// Best-effort in-memory rate limit: 5 requests / 10 min per IP
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT = 5;
+const rateBuckets = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const history = (rateBuckets.get(ip) ?? []).filter(
+    (ts) => now - ts < RATE_WINDOW_MS
+  );
+  if (history.length >= RATE_LIMIT) {
+    rateBuckets.set(ip, history);
+    return true;
+  }
+  history.push(now);
+  rateBuckets.set(ip, history);
+  return false;
 }
 
 export async function POST(req: NextRequest) {
-  const resend = getResendClient();
-  if (!resend) {
-    return NextResponse.json(
-      { error: "Wysyłka e-maili nie jest skonfigurowana (brak RESEND_API_KEY)." },
-      { status: 500 }
-    );
-  }
-
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Nieprawidłowe dane formularza." }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const parsed = ContactSchema.safeParse(body);
+  const parsed = contactSchema.safeParse(body);
   if (!parsed.success) {
-    const firstError = parsed.error.issues[0]?.message || "Nieprawidłowe dane formularza.";
-    return NextResponse.json({ error: firstError }, { status: 400 });
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten() },
+      { status: 400 }
+    );
   }
 
-  const { name, email, topic, msg } = parsed.data;
-  const safeName = escapeHtml(name);
-  const safeTopic = topic ? escapeHtml(topic) : null;
-  const safeMsg = escapeHtml(msg).replace(/\n/g, "<br/>");
+  const { name, email, topic, message, website } = parsed.data;
+
+  // Honeypot triggered: silently accept without emailing
+  if (website && website.trim().length > 0) {
+    return NextResponse.json({ ok: true }, { status: 200 });
+  }
+
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+
+  if (isRateLimited(ip)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "Email service is not configured" },
+      { status: 503 }
+    );
+  }
+
+  const to =
+    process.env.CONTACT_TO ||
+    process.env.CONTACT_TO_EMAIL ||
+    "kontakt@mateuszwiewiora.pl";
+  const from =
+    process.env.CONTACT_FROM ||
+    process.env.CONTACT_FROM_EMAIL ||
+    "Portfolio <kontakt@mateuszwiewiora.pl>";
 
   try {
-    // ───────────────────────────────────────────────────────────────────
-    // WARIANT A (aktywny domyślnie): wysyłka TYLKO do Ciebie.
-    // Prosty, jeden e-mail, jedno wywołanie API — najmniej rzeczy może się
-    // wysypać. Dobry wybór na start / MVP.
-    // ───────────────────────────────────────────────────────────────────
+    const resend = new Resend(apiKey);
+    const topicLabel = TOPIC_LABELS[topic] ?? topic;
+
     const { error } = await resend.emails.send({
-      from: `Formularz kontaktowy <${FROM_EMAIL}>`,
-      to: [TO_EMAIL],
+      from,
+      to,
       replyTo: email,
-      subject: safeTopic
-        ? `[${topic}] Nowa wiadomość od ${name} — portfolio`
-        : `Nowa wiadomość od ${name} — portfolio`,
-      html: `
-        <div style="font-family: sans-serif; line-height: 1.6;">
-          <h2 style="margin-bottom: 4px;">Nowa wiadomość z formularza kontaktowego</h2>
-          <p><strong>Imię:</strong> ${safeName}</p>
-          <p><strong>E-mail:</strong> ${escapeHtml(email)}</p>
-          ${safeTopic ? `<p><strong>Temat:</strong> ${safeTopic}</p>` : ""}
-          <p><strong>Wiadomość:</strong></p>
-          <p style="background:#f4f4f5; padding:12px 16px; border-radius:8px;">${safeMsg}</p>
-        </div>
-      `,
+      subject: `[mateuszwiewiora.pl] ${topicLabel} — ${name}`,
+      text: [
+        `Name: ${name}`,
+        `Email: ${email}`,
+        `Topic: ${topicLabel}`,
+        "",
+        "Message:",
+        message,
+      ].join("\n"),
     });
 
     if (error) {
-      console.error("Resend error:", error);
       return NextResponse.json(
-        { error: "Nie udało się wysłać wiadomości. Spróbuj ponownie później." },
+        { error: "Failed to send email" },
         { status: 502 }
       );
     }
 
-    // ───────────────────────────────────────────────────────────────────
-    // WARIANT B (wyłączony — odkomentuj, żeby aktywować): wysyłka do Ciebie
-    // + automatyczne potwierdzenie do nadawcy. Wymaga, by FROM_EMAIL był
-    // z domeny zweryfikowanej w Resend (auto-reply z "onboarding@resend.dev"
-    // może trafiać do spamu lub być odrzucany jako "from" dla maila do
-    // osoby trzeciej).
-    //
-    // await resend.emails.send({
-    //   from: `Mateusz Wiewióra <${FROM_EMAIL}>`,
-    //   to: [email],
-    //   subject: "Dziękuję za wiadomość!",
-    //   html: `
-    //     <div style="font-family: sans-serif; line-height: 1.6;">
-    //       <p>Cześć ${safeName},</p>
-    //       <p>Dziękuję za kontakt${safeTopic ? ` w temacie „${safeTopic}”` : ""}! Odpiszę najszybciej jak możliwe (zwykle w ciągu 24 godzin).</p>
-    //       <p>Pozdrawiam,<br/>Mateusz Wiewióra</p>
-    //     </div>
-    //   `,
-    // });
-    // ───────────────────────────────────────────────────────────────────
-
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("Contact API error:", err);
+    return NextResponse.json({ ok: true }, { status: 200 });
+  } catch {
     return NextResponse.json(
-      { error: "Wystąpił nieoczekiwany błąd. Spróbuj ponownie później." },
+      { error: "Unexpected mail error" },
       { status: 500 }
     );
   }

@@ -1,0 +1,265 @@
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/**
+ * Safely probes WebGL availability without leaving an active context allocated.
+ */
+export function detectWebGLSupport(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    const gl = (canvas.getContext("webgl2", {
+      failIfMajorPerformanceCaveat: false,
+    }) ??
+      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ??
+      canvas.getContext("experimental-webgl")) as
+      | WebGLRenderingContext
+      | WebGL2RenderingContext
+      | null;
+    if (!gl) return false;
+    const ext = gl.getExtension("WEBGL_lose_context");
+    ext?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isMobileViewport(): boolean {
+  if (typeof window === "undefined") return false;
+  return (
+    window.innerWidth < 768 ||
+    window.matchMedia("(pointer: coarse)").matches
+  );
+}
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+export function getCappedPixelRatio(maxDesktop = 2, maxMobile = 1.5): number {
+  if (typeof window === "undefined") return 1;
+  const cap = isMobileViewport() ? maxMobile : maxDesktop;
+  return Math.min(window.devicePixelRatio || 1, cap);
+}
+
+/**
+ * Builds a procedural studio reflection environment so metallic/carbon PBR
+ * materials reflect crisp highlights on dark or pale stages.
+ */
+export function createStudioEnvironment(
+  renderer: THREE.WebGLRenderer,
+  intensity = 0.04
+): { envMap: THREE.Texture; dispose: () => void } {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const room = new RoomEnvironment();
+  const target = pmrem.fromScene(room, intensity);
+  room.dispose();
+  pmrem.dispose();
+  return {
+    envMap: target.texture,
+    dispose: () => {
+      target.dispose();
+    },
+  };
+}
+
+/**
+ * Recursively disposes geometries, materials, and attached textures inside a scene subtree.
+ */
+export function disposeObject3D(root: THREE.Object3D): void {
+  const disposedGeometries = new Set<THREE.BufferGeometry>();
+  const disposedMaterials = new Set<THREE.Material>();
+  const disposedTextures = new Set<THREE.Texture>();
+
+  const disposeMaterial = (mat: THREE.Material) => {
+    if (disposedMaterials.has(mat)) return;
+    disposedMaterials.add(mat);
+
+    const record = mat as unknown as Record<string, unknown>;
+    for (const value of Object.values(record)) {
+      if (value && typeof value === "object" && "isTexture" in value) {
+        const tex = value as THREE.Texture;
+        if (!disposedTextures.has(tex)) {
+          disposedTextures.add(tex);
+          tex.dispose();
+        }
+      }
+      if (value && typeof value === "object" && "value" in value) {
+        const uniformVal = (value as { value: unknown }).value;
+        if (
+          uniformVal &&
+          typeof uniformVal === "object" &&
+          "isTexture" in uniformVal
+        ) {
+          const tex = uniformVal as THREE.Texture;
+          if (!disposedTextures.has(tex)) {
+            disposedTextures.add(tex);
+            tex.dispose();
+          }
+        }
+      }
+    }
+    mat.dispose();
+  };
+
+  root.traverse((obj) => {
+    if ("geometry" in obj && obj.geometry) {
+      const geom = obj.geometry as THREE.BufferGeometry;
+      if (!disposedGeometries.has(geom)) {
+        disposedGeometries.add(geom);
+        geom.dispose();
+      }
+    }
+    if ("material" in obj && obj.material) {
+      const mat = obj.material as THREE.Material | THREE.Material[];
+      if (Array.isArray(mat)) {
+        mat.forEach(disposeMaterial);
+      } else {
+        disposeMaterial(mat);
+      }
+    }
+  });
+}
+
+/**
+ * Generates a subtle radial contact-shadow CanvasTexture for floating/grounded 3D models.
+ */
+export function createContactShadowTexture(
+  color = "rgba(0,0,0,0.42)"
+): THREE.CanvasTexture {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    const grad = ctx.createRadialGradient(
+      size / 2,
+      size / 2,
+      size * 0.04,
+      size / 2,
+      size / 2,
+      size * 0.48
+    );
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.55, color.replace(/[\d.]+\)$/, "0.16)"));
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Generates a subtle brushed aerospace carbon-weave texture procedurally.
+ */
+export function createCarbonWeaveTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = "#1d2128";
+    ctx.fillRect(0, 0, size, size);
+    const step = 8;
+    for (let y = 0; y < size; y += step) {
+      for (let x = 0; x < size; x += step) {
+        const even = ((x / step) + (y / step)) % 2 === 0;
+        ctx.fillStyle = even ? "#272d36" : "#181b21";
+        ctx.fillRect(x, y, step, step);
+        ctx.fillStyle = even
+          ? "rgba(255,255,255,0.06)"
+          : "rgba(0,0,0,0.22)";
+        ctx.fillRect(x, y + (even ? 1 : step - 2), step, 2);
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 6);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Safely sets up damped drag-to-orbit on a WebGL canvas element.
+ */
+export function attachOrbitDrag(
+  element: HTMLElement,
+  onDelta: (dx: number, dy: number) => void,
+  onHover?: (nx: number, ny: number) => void,
+  onLeave?: () => void
+): () => void {
+  let activePointer: number | null = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (activePointer !== null) return;
+    activePointer = e.pointerId;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    try {
+      element.setPointerCapture(activePointer);
+    } catch {
+      // Ignore synthetic pointer events
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (onHover) {
+      const rect = element.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        onHover(nx, ny);
+      }
+    }
+    if (e.pointerId !== activePointer) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    onDelta(dx, dy);
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    if (e.pointerId === activePointer) {
+      activePointer = null;
+      try {
+        element.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
+  };
+
+  const onPointerLeave = () => {
+    onLeave?.();
+  };
+
+  element.style.touchAction = "pan-y";
+  element.addEventListener("pointerdown", onPointerDown);
+  element.addEventListener("pointermove", onPointerMove);
+  element.addEventListener("pointerup", onPointerUp);
+  element.addEventListener("pointercancel", onPointerUp);
+  element.addEventListener("lostpointercapture", onPointerUp);
+  element.addEventListener("pointerleave", onPointerLeave);
+
+  return () => {
+    element.removeEventListener("pointerdown", onPointerDown);
+    element.removeEventListener("pointermove", onPointerMove);
+    element.removeEventListener("pointerup", onPointerUp);
+    element.removeEventListener("pointercancel", onPointerUp);
+    element.removeEventListener("lostpointercapture", onPointerUp);
+    element.removeEventListener("pointerleave", onPointerLeave);
+  };
+}
