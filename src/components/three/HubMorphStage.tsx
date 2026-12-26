@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
+import { buildHyperDevkitAssembly } from "@/lib/devkit3d";
 import { generateNaca4, nacaToSvgPath } from "@/lib/naca";
 import { buildNacaWingGeometry, createPressureShaderMaterial } from "@/lib/naca3d";
 import {
@@ -23,86 +24,6 @@ type StageMode = "mech" | "it" | "tutor";
 
 const fallbackAirfoil = generateNaca4({ inverted: true, aoaDeg: 8, samples: 48 });
 const fallbackPath = nacaToSvgPath(fallbackAirfoil.outline, 420, 180, 32, true);
-
-function roundedRectShape<T extends THREE.Shape | THREE.Path>(
-  target: T,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-): T {
-  target.moveTo(x + r, y);
-  target.lineTo(x + w - r, y);
-  target.quadraticCurveTo(x + w, y, x + w, y + r);
-  target.lineTo(x + w, y + h - r);
-  target.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-  target.lineTo(x + r, y + h);
-  target.quadraticCurveTo(x, y + h, x, y + h - r);
-  target.lineTo(x, y + r);
-  target.quadraticCurveTo(x, y, x + r, y);
-  return target;
-}
-
-function createMiniPcbTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 320;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#0033ff";
-    ctx.fillRect(0, 0, 512, 320);
-    ctx.strokeStyle = "rgba(210,228,255,0.68)";
-    ctx.lineWidth = 2.5;
-    [-80, -40, 0, 40, 80].forEach((off) => {
-      ctx.beginPath();
-      ctx.moveTo(256, 160 + off * 0.6);
-      ctx.lineTo(44, 160 + off);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(256, 160 + off * 0.6);
-      ctx.lineTo(468, 160 + off);
-      ctx.stroke();
-    });
-    ctx.strokeStyle = "rgba(255,255,255,0.65)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(16, 16, 480, 288);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createMiniScreenTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 320;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    ctx.fillStyle = "#101217";
-    ctx.fillRect(0, 0, 512, 320);
-    ctx.fillStyle = "#0033ff";
-    ctx.fillRect(0, 0, 512, 42);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "700 16px monospace";
-    ctx.fillText("MW-CORE // IT ARCH", 20, 26);
-
-    ctx.fillStyle = "#e6e2d6";
-    ctx.fillRect(28, 72, 220, 120);
-    ctx.fillStyle = "#222630";
-    ctx.fillRect(268, 72, 216, 52);
-    ctx.fillRect(268, 140, 216, 52);
-    ctx.fillStyle = "#ff4d00";
-    ctx.fillRect(28, 214, 140, 12);
-    ctx.fillStyle = "#4f7cff";
-    ctx.fillRect(28, 240, 290, 10);
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
-    ctx.fillRect(28, 264, 210, 10);
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 /**
  * 2027 Depth-Sandwich Hero:
@@ -287,124 +208,14 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     root.add(mechGroup);
 
     // ------------------------------------------------------------------
-    // 2. IT GROUP — Compact 4-Layer Exploded Engineering Dev-Module
-    //    (Unified visual language with /it)
+    // 2. IT GROUP — Shared 7-Layer Hyperrealistic Exploded DevKit
+    //    (neoconda.com tier, unified with /it)
     // ------------------------------------------------------------------
     const itGroup = new THREE.Group();
-    const miniAssembly = new THREE.Group();
-    itGroup.add(miniAssembly);
-
-    const miniCornerOffsets: [number, number][] = [
-      [-1.02, -0.62],
-      [1.02, -0.62],
-      [1.02, 0.62],
-      [-1.02, 0.62],
-    ];
-
-    // Baseplate
-    const mBase = new THREE.Group();
-    const mBaseShape = roundedRectShape(new THREE.Shape(), -1.2, -0.76, 2.4, 1.52, 0.12);
-    const mBaseGeo = new THREE.ExtrudeGeometry(mBaseShape, {
-      depth: 0.08,
-      bevelEnabled: true,
-      bevelSegments: 1,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
-    });
-    mBaseGeo.rotateX(-Math.PI / 2);
-    const mBaseMat = new THREE.MeshStandardMaterial({
-      color: 0x1a1d24,
-      metalness: 0.78,
-      roughness: 0.3,
-    });
-    mBase.add(new THREE.Mesh(mBaseGeo, mBaseMat));
-    const pinGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.18, 12);
-    const pinMat = new THREE.MeshStandardMaterial({ color: 0xd8dde4, metalness: 0.9, roughness: 0.2 });
-    miniCornerOffsets.forEach(([sx, sz]) => {
-      const p = new THREE.Mesh(pinGeo, pinMat);
-      p.position.set(sx, 0.12, sz);
-      mBase.add(p);
-    });
-    miniAssembly.add(mBase);
-
-    // Cobalt PCB
-    const mPcb = new THREE.Group();
-    const miniPcbTex = createMiniPcbTexture();
-    const mPcbMat = new THREE.MeshStandardMaterial({
-      map: miniPcbTex,
-      roughness: 0.35,
-      metalness: 0.25,
-    });
-    mPcb.add(
-      new THREE.Mesh(
-        new THREE.BoxGeometry(2.22, 0.042, 1.38),
-        [mBaseMat, mBaseMat, mPcbMat, mBaseMat, mBaseMat, mBaseMat]
-      )
-    );
-    const mSoc = new THREE.Mesh(
-      new THREE.BoxGeometry(0.46, 0.045, 0.46),
-      new THREE.MeshStandardMaterial({ color: 0x0e0f13, metalness: 0.5, roughness: 0.4 })
-    );
-    mSoc.position.y = 0.04;
-    mPcb.add(mSoc);
-    miniAssembly.add(mPcb);
-
-    // Aluminum Frame
-    const mFrame = new THREE.Group();
-    const mFrameShape = roundedRectShape(new THREE.Shape(), -1.22, -0.78, 2.44, 1.56, 0.12);
-    mFrameShape.holes.push(roundedRectShape(new THREE.Path(), -1.0, -0.58, 2.0, 1.16, 0.05));
-    const mFrameGeo = new THREE.ExtrudeGeometry(mFrameShape, {
-      depth: 0.075,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      bevelSize: 0.012,
-      bevelThickness: 0.012,
-    });
-    mFrameGeo.rotateX(-Math.PI / 2);
-    const mAluMat = new THREE.MeshStandardMaterial({
-      color: 0xe0e5ec,
-      metalness: 0.88,
-      roughness: 0.22,
-    });
-    mFrame.add(new THREE.Mesh(mFrameGeo, mAluMat));
-    miniAssembly.add(mFrame);
-
-    // Glass Screen
-    const mScreen = new THREE.Group();
-    const miniScreenTex = createMiniScreenTexture();
-    const mScreenMat = new THREE.MeshStandardMaterial({
-      map: miniScreenTex,
-      roughness: 0.18,
-      metalness: 0.1,
-      emissive: 0x0a1126,
-      emissiveIntensity: 0.28,
-    });
-    const mScreenPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.2), mScreenMat);
-    mScreenPlane.rotation.x = -Math.PI / 2;
-    mScreen.add(mScreenPlane);
-    miniAssembly.add(mScreen);
-
-    // Dashed alignment lines
-    const mDatumMat = new THREE.LineDashedMaterial({
-      color: 0x93b4ff,
-      dashSize: 0.07,
-      gapSize: 0.05,
-      transparent: true,
-      opacity: 0.52,
-    });
-    const mDatumLines: THREE.Line[] = [];
-    miniCornerOffsets.forEach(([sx, sz]) => {
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(sx, -0.5, sz),
-        new THREE.Vector3(sx, 0.5, sz),
-      ]);
-      const line = new THREE.Line(geo, mDatumMat);
-      line.computeLineDistances();
-      miniAssembly.add(line);
-      mDatumLines.push(line);
-    });
-
-    miniAssembly.rotation.set(0.42, -0.44, 0.08);
+    const devkit = buildHyperDevkitAssembly();
+    devkit.root.scale.setScalar(0.84);
+    devkit.root.rotation.set(0.28, -0.62, 0.04);
+    itGroup.add(devkit.root);
     itGroup.scale.setScalar(0.001);
     itGroup.visible = false;
     root.add(itGroup);
@@ -529,7 +340,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       wingWireOverlay.visible = wf;
       wingCpMat.uniforms.uTime.value = elapsed;
       polyMat.wireframe = wf;
-      mAluMat.wireframe = wf;
+      devkit.setWireframe(wf);
 
       yawOffset = THREE.MathUtils.lerp(
         yawOffset,
@@ -568,19 +379,8 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       }
 
       if (itGroup.visible) {
-        const exp = 0.46 + 0.18 * Math.sin(elapsed * 1.4) + Math.abs(hoverY) * 0.24 + Math.max(0, scrollProgress) * 0.2;
-        mBase.position.y = -0.62 * exp;
-        mPcb.position.y = -0.2 * exp;
-        mFrame.position.y = 0.22 * exp;
-        mScreen.position.y = 0.64 * exp;
-        mDatumLines.forEach((line, i) => {
-          const [sx, sz] = miniCornerOffsets[i];
-          const posAttr = line.geometry.getAttribute("position") as THREE.BufferAttribute;
-          posAttr.setXYZ(0, sx, mBase.position.y, sz);
-          posAttr.setXYZ(1, sx, mScreen.position.y, sz);
-          posAttr.needsUpdate = true;
-          line.computeLineDistances();
-        });
+        const exp = 0.62 + 0.16 * Math.sin(elapsed * 1.3) + Math.abs(hoverY) * 0.2 + Math.max(0, scrollProgress) * 0.16;
+        devkit.setExplosion(exp, elapsed);
       }
 
       if (tutorGroup.visible) {
@@ -610,8 +410,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       cleanupDrag();
       cleanupScroll();
       timer.dispose();
-      miniPcbTex.dispose();
-      miniScreenTex.dispose();
+      devkit.dispose();
       wingCpMat.dispose();
       wingCarbonMat.dispose();
       disposeObject3D(root);

@@ -183,7 +183,7 @@ export const en = {
     stats: [
       { value: "50+", label: "Hours taught 1:1" },
       { value: "100% Online", label: "Session format" },
-      { value: "PL / EN", label: "C1 English, native Polish" },
+      { value: "PL / EN", label: "Languages" },
     ],
     subjectsTitle: "What I Teach",
     subjects: [
@@ -198,7 +198,7 @@ export const en = {
     ],
     formatTitle: "Format — Online Only",
     formatBody:
-      "All tutoring sessions are held 1:1 exclusively online, with screen sharing and live step-by-step problem solving on a shared board. Use the contact form below with the \"Tutoring\" topic selected to ask about availability.",
+      "All tutoring sessions are held 1:1 exclusively online, working through problems step by step together on an interactive online whiteboard. Use the contact form below with the \"Tutoring\" topic selected to ask about availability.",
     cta: "Ask about tutoring",
     certificatesTitle: "Certificates & Qualifications",
     educationTitle: "Education",

@@ -194,6 +194,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
 
   const [open, setOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [hoveredMobileHref, setHoveredMobileHref] = useState<string | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -589,19 +590,44 @@ export function SiteNav({ locale }: { locale: Locale }) {
                       : item.worldId === "tutor"
                         ? "nav-spill-tutor"
                         : "";
+                const isLightSpill = item.worldId === "it" || item.worldId === "tutor";
+                const isMobileSpilling = hoveredMobileHref === item.href;
+                const defaultFg = active ? "var(--accent)" : "var(--fg)";
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
+                    data-spilling={isMobileSpilling ? "true" : undefined}
+                    onPointerEnter={() => setHoveredMobileHref(item.href)}
+                    onPointerLeave={() => setHoveredMobileHref(null)}
+                    onPointerDown={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty("--spill-x", `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty("--spill-y", `${e.clientY - rect.top}px`);
+                      setHoveredMobileHref(item.href);
+                    }}
+                    onPointerMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty("--spill-x", `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty("--spill-y", `${e.clientY - rect.top}px`);
+                    }}
                     onClick={(e) => {
+                      setHoveredMobileHref(null);
                       setOpen(false);
                       handleWorldNavClick(e, item);
                     }}
-                    className={`${mobileSpill ? "world-spill-trigger" : ""} flex items-center justify-between border-b px-2 py-4 font-mono text-base tracking-[0.06em] uppercase`}
-                    style={{
-                      borderColor: "var(--line-soft)",
-                      color: active ? "var(--accent)" : "var(--fg)",
-                    }}
+                    className={`${mobileSpill ? "world-spill-trigger" : ""} ${isLightSpill ? "mobile-spill-light" : ""} flex items-center justify-between border-b px-2 py-4 font-mono text-base tracking-[0.06em] uppercase`}
+                    style={
+                      isLightSpill
+                        ? ({
+                            borderColor: "var(--line-soft)",
+                            "--mobile-link-fg": defaultFg,
+                          } as React.CSSProperties)
+                        : {
+                            borderColor: "var(--line-soft)",
+                            color: isMobileSpilling && item.hoverFg ? item.hoverFg : defaultFg,
+                          }
+                    }
                   >
                     {mobileSpill && (
                       <span

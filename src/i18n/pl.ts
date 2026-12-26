@@ -183,7 +183,7 @@ export const pl = {
     stats: [
       { value: "50+", label: "Godzin zajęć 1:1" },
       { value: "100% Online", label: "Forma spotkań" },
-      { value: "PL / EN", label: "Angielski C1, polski ojczysty" },
+      { value: "PL / EN", label: "Języki" },
     ],
     subjectsTitle: "Zakres zajęć",
     subjects: [
@@ -198,7 +198,7 @@ export const pl = {
     ],
     formatTitle: "Forma zajęć — wyłącznie online",
     formatBody:
-      "Zajęcia prowadzę wyłącznie zdalnie (100% online) w formule 1:1, z udostępnianiem ekranu i wspólnym rozwiązywaniem zadań krok po kroku na wirtualnej tablicy. Aby zapytać o wolne terminy, napisz przez formularz poniżej z wybranym tematem „Korepetycje”.",
+      "Zajęcia prowadzę wyłącznie zdalnie (100% online) w formule 1:1 — wspólnie rozwiązujemy zadania krok po kroku na interaktywnej tablicy online. Aby zapytać o wolne terminy, napisz przez formularz poniżej z wybranym tematem „Korepetycje”.",
     cta: "Zapytaj o korepetycje",
     certificatesTitle: "Certyfikaty i kwalifikacje",
     educationTitle: "Edukacja",

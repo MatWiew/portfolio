@@ -1,4 +1,4 @@
-import type { ItProject, Localized } from "./types";
+import type { ItProject } from "./types";
 
 /**
  * Featured IT projects. Adding a new entry here automatically adds its card
@@ -180,11 +180,6 @@ export const itProjects: ItProject[] = [
     ],
   },
 ];
-
-export const alsoBuiltNote: Localized = {
-  en: "Also: Majk.com.pl — custom dedication popup and product card UI fixes in an e-commerce store.",
-  pl: "Dodatkowo: Majk.com.pl — dedykowany popup dedykacji oraz poprawki UI karty produktu w sklepie e-commerce.",
-};
 
 export function getItProjectBySlug(slug: string): ItProject | undefined {
   return itProjects.find((p) => p.slug === slug);

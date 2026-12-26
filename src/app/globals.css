@@ -375,6 +375,19 @@ body {
     );
 }
 
+/* Mobile nav dark text contrast when hovering/tapping light IT or Tutoring spills */
+.mobile-spill-light {
+  color: var(--mobile-link-fg, var(--fg));
+  transition: color 0.16s ease;
+}
+
+.mobile-spill-light:hover,
+.mobile-spill-light:focus-visible,
+.mobile-spill-light:active,
+.mobile-spill-light[data-spilling="true"] {
+  color: #0e0e0e !important;
+}
+
 /* Timeline row micro-spill */
 .timeline-spill-mech {
   background: radial-gradient(

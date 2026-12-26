@@ -48,11 +48,8 @@ export default async function TutoringPage({
         <div className="space-y-14 sm:pl-6">
           {/* Editorial Header */}
           <header className="animate-rise border-b border-[#c9c3b4] pb-8">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5c5850]">
-              {t.eyebrow}
-            </p>
             <h1
-              className="mt-3 text-4xl font-medium tracking-tight text-[#141414] sm:text-6xl"
+              className="text-4xl font-medium tracking-tight text-[#141414] sm:text-6xl"
               style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
             >
               {t.heading}
