@@ -1,9 +1,9 @@
 export const pl = {
   meta: {
     siteName: "Mateusz Wiewióra",
-    defaultTitle: "Mateusz Wiewióra — Inżynieria oprogramowania i mechaniczna",
+    defaultTitle: "Mateusz Wiewióra — Inżynieria mechaniczna i inżynieria oprogramowania",
     defaultDescription:
-      "Osobisty hub inżynierski Mateusza Wiewióry: student Mechaniki i Budowy Maszyn (EN) na AGH, Technik Programista, web developer oraz korepetytor matematyki i informatyki.",
+      "Portfolio inżynierskie Mateusza Wiewióry — inżynieria mechaniczna (Mechanical Engineering B.Eng. AGH, symulacje CFD w ANSYS Fluent, automatyka PLC), inżynieria oprogramowania (aplikacje webowe, Technik Programista) oraz korepetycje online.",
   },
   nav: {
     home: "Strona główna",
@@ -17,7 +17,7 @@ export const pl = {
     skipToContent: "Przejdź do treści",
   },
   hub: {
-    role: "Inżynieria oprogramowania i mechaniczna",
+    role: "Inżynieria mechaniczna i inżynieria oprogramowania",
     intro:
       "Student Mechaniki i Budowy Maszyn na AGH, certyfikowany Technik Programista oraz web developer.",
     status: "Otwarty na staże i role juniorskie · Kraków",
@@ -265,11 +265,13 @@ export const pl = {
     locationValue: "Kraków (hybrydowo / zdalnie)",
   },
   footer: {
-    rights: "Mateusz Wiewióra — Inżynieria oprogramowania i mechaniczna",
+    rights: "Mateusz Wiewióra — Inżynieria mechaniczna i inżynieria oprogramowania",
     privacy: "Polityka prywatności",
   },
   privacy: {
     metaTitle: "Polityka prywatności — Mateusz Wiewióra",
+    metaDescription:
+      "Polityka prywatności i zasady przetwarzania danych osobowych (RODO) w serwisie mateuszwiewiora.pl.",
     updated: "Ostatnia aktualizacja: 26 grudnia 2026",
     heading: "Polityka prywatności",
     backHome: "← Powrót na stronę główną",

@@ -8,7 +8,8 @@ import {
   mechUpcoming,
   mechUpcomingEmpty,
 } from "@/content/mechProjects";
-import { SITE_URL, getDictionary, isLocale } from "@/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import { getDictionary, isLocale } from "@/i18n";
 
 export async function generateMetadata({
   params,
@@ -19,17 +20,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/mechanical",
     title: dict.mechanical.metaTitle,
     description: dict.mechanical.metaDescription,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/mechanical`,
-      languages: {
-        en: `${SITE_URL}/en/mechanical`,
-        pl: `${SITE_URL}/pl/mechanical`,
-      },
-    },
-  };
+  });
 }
 
 export default async function MechanicalPage({

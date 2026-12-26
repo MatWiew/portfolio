@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
       {
         source: "/",
         destination: "/pl",
-        permanent: false,
+        permanent: true,
       },
       {
         source: "/polityka-prywatnosci",

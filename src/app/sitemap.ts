@@ -13,23 +13,29 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/privacy",
   ];
 
+  const allPaths = [
+    ...staticPaths,
+    ...itProjects.map((project) => `/it/${project.slug}`),
+  ];
+
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of locales) {
-    for (const path of staticPaths) {
+    for (const fullPath of allPaths) {
+      const isHome = fullPath === "";
+      const isProject = fullPath.startsWith("/it/");
       entries.push({
-        url: `${SITE_URL}/${locale}${path}`,
+        url: `${SITE_URL}/${locale}${fullPath}`,
         lastModified: now,
-        changeFrequency: path === "" ? "monthly" : "yearly",
-        priority: path === "" ? 1 : 0.8,
-      });
-    }
-    for (const project of itProjects) {
-      entries.push({
-        url: `${SITE_URL}/${locale}/it/${project.slug}`,
-        lastModified: now,
-        changeFrequency: "yearly",
-        priority: 0.7,
+        changeFrequency: isHome ? "monthly" : "yearly",
+        priority: isHome ? 1 : isProject ? 0.7 : 0.8,
+        alternates: {
+          languages: {
+            pl: `${SITE_URL}/pl${fullPath}`,
+            en: `${SITE_URL}/en${fullPath}`,
+            "x-default": `${SITE_URL}/pl${fullPath}`,
+          },
+        },
       });
     }
   }

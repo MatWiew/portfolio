@@ -63,7 +63,7 @@ export default async function OpenGraphImage({
             }}
           >
             {isPl
-              ? "Inżynieria oprogramowania i mechaniczna"
+              ? "Inżynieria mechaniczna i inżynieria oprogramowania"
               : "Software & Mechanical Engineering"}
           </div>
         </div>
@@ -86,9 +86,9 @@ export default async function OpenGraphImage({
           <div
             style={{
               display: "flex",
-              backgroundColor: "#e6e2d6",
-              color: "#0033ff",
-              border: "3px solid #0e0e0e",
+              backgroundColor: "#111520",
+              color: "#eef1f8",
+              border: "3px solid #0044ff",
               padding: "12px 24px",
               fontSize: "20px",
               fontWeight: 700,

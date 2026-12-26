@@ -13,7 +13,7 @@ export function getDictionary(locale: Locale) {
   return locale === "pl" ? pl : en;
 }
 
-export const SITE_URL = "https://mateuszwiewiora.pl";
+export const SITE_URL = "https://www.mateuszwiewiora.pl";
 export const CONTACT_EMAIL = "kontakt@mateuszwiewiora.pl";
 export const CONTACT_PHONE = "+48 531 784 268";
 export const GITHUB_URL = "https://github.com/MatWiew";

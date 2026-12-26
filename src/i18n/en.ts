@@ -270,6 +270,8 @@ export const en = {
   },
   privacy: {
     metaTitle: "Privacy Policy — Mateusz Wiewióra",
+    metaDescription:
+      "Privacy policy and GDPR data processing terms for mateuszwiewiora.pl.",
     updated: "Last updated: December 26, 2026",
     heading: "Privacy Policy",
     backHome: "← Back to home",

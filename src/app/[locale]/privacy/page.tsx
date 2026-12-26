@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SITE_URL, getDictionary, isLocale } from "@/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import { getDictionary, isLocale } from "@/i18n";
 
 export async function generateMetadata({
   params,
@@ -12,16 +13,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/privacy",
     title: dict.privacy.metaTitle,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/privacy`,
-      languages: {
-        en: `${SITE_URL}/en/privacy`,
-        pl: `${SITE_URL}/pl/privacy`,
-      },
-    },
-  };
+    description: dict.privacy.metaDescription,
+  });
 }
 
 export default async function PrivacyPage({

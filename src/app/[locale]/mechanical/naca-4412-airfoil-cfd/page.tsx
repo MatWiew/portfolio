@@ -9,7 +9,8 @@ import {
   keyFindings,
   solverSpecs,
 } from "@/content/airfoil/data";
-import { SITE_URL, getDictionary, isLocale } from "@/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import { getDictionary, isLocale } from "@/i18n";
 
 export async function generateMetadata({
   params,
@@ -20,17 +21,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/mechanical/naca-4412-airfoil-cfd",
     title: dict.airfoil.metaTitle,
     description: dict.airfoil.metaDescription,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/mechanical/naca-4412-airfoil-cfd`,
-      languages: {
-        en: `${SITE_URL}/en/mechanical/naca-4412-airfoil-cfd`,
-        pl: `${SITE_URL}/pl/mechanical/naca-4412-airfoil-cfd`,
-      },
-    },
-  };
+  });
 }
 
 export default async function AirfoilCfdPage({

@@ -4,6 +4,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { CredentialsSection } from "@/components/CredentialsSection";
 import { HomeSpatialShowcase } from "@/components/HomeSpatialShowcase";
 import { Timeline } from "@/components/Timeline";
+import { buildPageMetadata } from "@/lib/seo";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -21,17 +22,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "",
     title: dict.meta.defaultTitle,
     description: dict.meta.defaultDescription,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}`,
-      languages: {
-        en: `${SITE_URL}/en`,
-        pl: `${SITE_URL}/pl`,
-      },
-    },
-  };
+  });
 }
 
 export default async function HubPage({
@@ -45,20 +41,62 @@ export default async function HubPage({
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Mateusz Wiewióra",
-    url: `${SITE_URL}/${locale}`,
-    jobTitle: "Software & Mechanical Engineering Student",
-    alumniOf: [
-      { "@type": "CollegeOrUniversity", name: "AGH University of Krakow" },
-      { "@type": "EducationalOrganization", name: "ZSE Elektronik Jelenia Góra" },
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: `${SITE_URL}/pl`,
+        name: "Mateusz Wiewióra",
+        alternateName: "mateuszwiewiora.pl",
+        inLanguage: ["pl-PL", "en-US"],
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE_URL}/${locale}#profilepage`,
+        url: `${SITE_URL}/${locale}`,
+        name: dict.meta.defaultTitle,
+        description: dict.meta.defaultDescription,
+        inLanguage: locale === "pl" ? "pl-PL" : "en-US",
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+      },
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: "Mateusz Wiewióra",
+        url: `${SITE_URL}/${locale}`,
+        jobTitle:
+          locale === "pl"
+            ? "Inżynieria mechaniczna i inżynieria oprogramowania"
+            : "Mechanical & Software Engineering",
+        description: dict.meta.defaultDescription,
+        knowsAbout: [
+          "Mechanical Engineering",
+          "Computational Fluid Dynamics (CFD)",
+          "ANSYS Fluent",
+          "PLC Automation",
+          "Software Engineering",
+          "TypeScript",
+          "React",
+          "Next.js",
+          "PHP",
+          "C#",
+        ],
+        alumniOf: [
+          { "@type": "CollegeOrUniversity", name: "AGH University of Krakow" },
+          {
+            "@type": "EducationalOrganization",
+            name: "ZSE Elektronik Jelenia Góra",
+          },
+        ],
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Kraków",
+          addressCountry: "PL",
+        },
+        sameAs: [GITHUB_URL, LINKEDIN_URL],
+      },
     ],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Kraków",
-      addressCountry: "PL",
-    },
-    sameAs: [GITHUB_URL, LINKEDIN_URL],
   };
 
   return (

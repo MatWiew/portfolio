@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import {
   Archivo,
@@ -55,6 +55,10 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }
 
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -66,6 +70,49 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
+    applicationName: "Mateusz Wiewióra",
+    authors: [{ name: "Mateusz Wiewióra", url: `${SITE_URL}/${locale}` }],
+    creator: "Mateusz Wiewióra",
+    publisher: "Mateusz Wiewióra",
+    keywords:
+      locale === "pl"
+        ? [
+            "Mateusz Wiewióra",
+            "inżynieria mechaniczna",
+            "inżynieria oprogramowania",
+            "Mechanical Engineering AGH",
+            "CFD",
+            "ANSYS Fluent",
+            "PLC",
+            "Technik Programista",
+            "web developer",
+            "korepetycje matematyka informatyka",
+            "Kraków",
+          ]
+        : [
+            "Mateusz Wiewióra",
+            "mechanical engineering",
+            "software engineering",
+            "Mechanical Engineering AGH",
+            "CFD",
+            "ANSYS Fluent",
+            "PLC automation",
+            "IT Technician",
+            "web developer",
+            "math and CS tutoring",
+            "Kraków",
+          ],
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
     title: dict.meta.defaultTitle,
     description: dict.meta.defaultDescription,
     openGraph: {

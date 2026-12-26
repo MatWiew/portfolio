@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ItExplorer } from "@/components/ItExplorer";
-import { SITE_URL, getDictionary, isLocale } from "@/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import { getDictionary, isLocale } from "@/i18n";
 
 export async function generateMetadata({
   params,
@@ -12,17 +13,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dict = getDictionary(locale);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: "/it",
     title: dict.it.metaTitle,
     description: dict.it.metaDescription,
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/it`,
-      languages: {
-        en: `${SITE_URL}/en/it`,
-        pl: `${SITE_URL}/pl/it`,
-      },
-    },
-  };
+  });
 }
 
 export default async function ItPage({

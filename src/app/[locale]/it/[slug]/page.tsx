@@ -4,7 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MicToPcDiagram } from "@/components/MicToPcDiagram";
 import { getItProjectBySlug, itProjects } from "@/content/itProjects";
-import { SITE_URL, getDictionary, isLocale, locales } from "@/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import { getDictionary, isLocale, locales } from "@/i18n";
 
 export function generateStaticParams() {
   return locales.flatMap((locale) =>
@@ -22,17 +23,12 @@ export async function generateMetadata({
   const project = getItProjectBySlug(slug);
   if (!project) return {};
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: `/it/${slug}`,
     title: `${project.title[locale]} — Mateusz Wiewióra`,
     description: project.summary[locale],
-    alternates: {
-      canonical: `${SITE_URL}/${locale}/it/${slug}`,
-      languages: {
-        en: `${SITE_URL}/en/it/${slug}`,
-        pl: `${SITE_URL}/pl/it/${slug}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function ItProjectDetailPage({
