@@ -581,7 +581,7 @@ export function ExplodedDevModule3D({
       roughness: 0.14,
       metalness: 0.08,
       emissive: 0x111111,
-      emissiveIntensity: 0.12,
+      emissiveIntensity: 0.03,
     });
     const screenPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.48, 1.48), screenMat);
     screenPlane.rotation.x = -Math.PI / 2;
@@ -594,7 +594,7 @@ export function ExplodedDevModule3D({
       new THREE.MeshPhysicalMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.07,
+        opacity: 0.025,
         roughness: 0.04,
         metalness: 0.1,
         depthWrite: false,
@@ -696,8 +696,8 @@ export function ExplodedDevModule3D({
 
       // Project switch snap-assemble -> texture swap -> spring re-explode
       let targetExplode = isHovered
-        ? 0.94
-        : 0.48 + Math.max(0, scrollProgress + 0.35) * 0.42;
+        ? 0.96
+        : 0.6 + Math.max(0, scrollProgress + 0.35) * 0.38;
 
       if (pendingSwapSlug !== null) {
         swapTimer -= dt;
@@ -719,10 +719,10 @@ export function ExplodedDevModule3D({
       explodeVel += force * dt;
       explode = THREE.MathUtils.clamp(explode + explodeVel * dt, 0.02, 1.05);
 
-      layerBase.position.y = -0.78 * explode;
-      layerPcb.position.y = -0.26 * explode;
-      layerFrame.position.y = 0.28 * explode;
-      layerScreen.position.y = 0.82 * explode;
+      layerBase.position.y = -0.85 * explode;
+      layerPcb.position.y = -0.28 * explode;
+      layerFrame.position.y = 0.3 * explode;
+      layerScreen.position.y = 0.88 * explode;
 
       // Update corner dashed datum lines cleanly
       datumLines.forEach((line, i) => {

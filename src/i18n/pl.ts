@@ -30,7 +30,7 @@ export const pl = {
       },
       dragHint: "Przeciągnij, aby obrócić",
       wireframeOn: "Siatka",
-      wireframeOff: "PBR",
+      wireframeOff: "Siatka",
       pauseLabel: "Wstrzymaj animację 3D",
       playLabel: "Wznów animację 3D",
       fallbackCaption: "Interaktywny artefakt inżynierski 3D",

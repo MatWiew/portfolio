@@ -283,7 +283,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       depthWrite: false,
     });
     mechGroup.add(new THREE.Points(streakGeo, streakMat));
-    mechGroup.rotation.set(0.16, -0.56, -0.18);
+    mechGroup.rotation.set(-0.34, -0.5, -0.15);
     root.add(mechGroup);
 
     // ------------------------------------------------------------------
@@ -722,7 +722,12 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
                 type="button"
                 aria-pressed={wireframe}
                 onClick={() => setWireframe((v) => !v)}
-                className="cursor-pointer border border-white/18 bg-[#121212]/62 px-2.5 py-1 font-mono text-[10px] uppercase text-[#d4d4d4] backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
+                className="cursor-pointer border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
+                style={{
+                  borderColor: wireframe ? "#ff4d00" : "rgba(255,255,255,0.18)",
+                  backgroundColor: wireframe ? "#ff4d00" : "rgba(18,18,18,0.62)",
+                  color: wireframe ? "#0a0a0a" : "#d4d4d4",
+                }}
               >
                 {wireframe ? dict.hub.stage.wireframeOn : dict.hub.stage.wireframeOff}
               </button>

@@ -179,11 +179,11 @@ export function createPressureShaderMaterial(chordLength = 2.65): THREE.ShaderMa
         float trailingRecovery = smoothstep(1.0, 0.68, vChord);
 
         float attachedSuction =
-          (2.15 * leSpike + 1.08 * camberRoof) *
-          (0.48 + 0.85 * aoaLift) *
+          (2.60 * leSpike + 1.38 * camberRoof) *
+          (0.54 + 0.94 * aoaLift) *
           velScale *
           tipLoading *
-          mix(0.45, 1.0, trailingRecovery);
+          mix(0.48, 1.0, trailingRecovery);
 
         // Separation point moves upstream from TE (0.96) toward 0.30 at deep stall
         float xSep = mix(0.96, 0.30, stall);
@@ -216,21 +216,23 @@ export function createPressureShaderMaterial(chordLength = 2.65): THREE.ShaderMa
         float t = clamp((1.0 - cp) / 4.2, 0.0, 1.0);
         vec3 baseColor = f1AeroLut(t);
 
-        // Endcap attenuation mask (no contour striping on flat vertical wingtip faces)
+        // Endcap mask: render flat vertical wingtip faces as dark machined carbon section-cuts
         float isEndcap = smoothstep(0.76, 0.90, abs(vLocalNorm.z));
         float skinMask = 1.0 - isEndcap;
+        baseColor = mix(baseColor, vec3(0.075, 0.085, 0.11), isEndcap * 0.94);
 
-        // Crisp screen-space antialiased fwidth() iso-Cp contour lines every ΔCp = 0.28
-        float contourStep = cp / 0.28;
+        // Crisp screen-space antialiased fwidth() iso-Cp contour lines every ΔCp = 0.24
+        float contourStep = cp / 0.24;
         float distToIso = abs(fract(contourStep - 0.5) - 0.5);
         float fw = max(fwidth(contourStep), 0.004);
         float isoLine = 1.0 - smoothstep(fw * 0.35, fw * 1.45, distToIso);
-        // Stronger major contours every 2 lines (ΔCp = 0.56)
-        float majorStep = cp / 0.56;
+        // Stronger major contours every 2 lines (ΔCp = 0.48)
+        float majorStep = cp / 0.48;
         float majorDist = abs(fract(majorStep - 0.5) - 0.5);
         float majorFw = max(fwidth(majorStep), 0.004);
         float majorLine = 1.0 - smoothstep(majorFw * 0.45, majorFw * 1.85, majorDist);
-        baseColor = mix(baseColor, vec3(0.03, 0.04, 0.07), (isoLine * 0.24 + majorLine * 0.30) * skinMask);
+        baseColor = mix(baseColor, vec3(0.025, 0.035, 0.06), (isoLine * 0.42 + majorLine * 0.36) * skinMask);
+        baseColor += vec3(1.0, 0.96, 0.88) * majorLine * 0.12 * skinMask * smoothstep(0.45, 0.95, t);
 
         // Subtle animated boundary-layer surface LIC streaks (detach into eddies aft of xSep)
         float flowSpeed = mix(3.4, 6.2, clamp((uVelocity - 30.0) / 30.0, 0.0, 1.0));

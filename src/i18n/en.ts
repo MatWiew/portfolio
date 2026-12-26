@@ -30,7 +30,7 @@ export const en = {
       },
       dragHint: "Drag to orbit",
       wireframeOn: "Mesh",
-      wireframeOff: "PBR",
+      wireframeOff: "Mesh",
       pauseLabel: "Pause 3D animation",
       playLabel: "Resume 3D animation",
       fallbackCaption: "Interactive 3D engineering artifact",

@@ -115,8 +115,8 @@ export function WindTunnel3D({
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 80);
-    camera.position.set(0.15, 0.42, compact ? 5.35 : 5.1);
-    camera.lookAt(0, -0.02, 0);
+    camera.position.set(0.16, -0.22, compact ? 5.3 : 5.05);
+    camera.lookAt(0, 0.03, 0);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.45));
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
@@ -134,11 +134,11 @@ export function WindTunnel3D({
 
     // Subtle ground reference plane blending transparently into page .cad-grid
     const grid = new THREE.GridHelper(13, 26, 0x454d59, 0x2a303a);
-    grid.position.y = -1.55;
+    grid.position.y = -1.65;
     const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
     gridMats.forEach((m) => {
       m.transparent = true;
-      m.opacity = 0.22;
+      m.opacity = 0.15;
     });
     root.add(grid);
 
@@ -300,16 +300,16 @@ export function WindTunnel3D({
     });
     root.add(new THREE.Points(pGeo, pMat));
 
-    // Orbit + Scroll choreography
-    let yaw = -0.3;
-    let pitch = 0.09;
-    let targetYaw = -0.3;
-    let targetPitch = 0.09;
+    // Orbit + Scroll choreography (angled slightly upward to showcase inverted wing suction underside!)
+    let yaw = -0.36;
+    let pitch = -0.18;
+    let targetYaw = -0.36;
+    let targetPitch = -0.18;
     let scrollProgress = 0;
 
     resetViewRef.current = () => {
-      targetYaw = -0.3;
-      targetPitch = 0.09;
+      targetYaw = -0.36;
+      targetPitch = -0.18;
     };
 
     const cleanupDrag = attachOrbitDrag(renderer.domElement, (dx, dy) => {
