@@ -112,7 +112,7 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 45);
-    camera.position.set(0, 0.25, 6.85);
+    camera.position.set(0, 0.18, 7.6);
     camera.lookAt(0, -0.02, 0);
 
     // High-contrast studio lighting for brushed nickel IHS, iridescent silicon dies, gold LGA pads & anodized socket
@@ -135,9 +135,9 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
     scene.add(cpu.root);
 
     let yaw = -0.62;
-    let pitch = 0.42;
+    let pitch = 0.22;
     let targetYaw = -0.62;
-    let targetPitch = 0.42;
+    let targetPitch = 0.22;
     let scrollProgress = 0;
 
     // Zero-bounce critically damped state starting at 0.0 (100% solid, sealed, compact CPU)

@@ -219,8 +219,8 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     // ------------------------------------------------------------------
     const itGroup = new THREE.Group();
     const cpu = buildHyperCpuAssembly();
-    cpu.root.scale.setScalar(0.84);
-    cpu.root.rotation.set(0.36, -0.6, 0.04);
+    cpu.root.scale.setScalar(0.82);
+    cpu.root.rotation.set(0.24, -0.6, 0.03);
     itGroup.add(cpu.root);
     itGroup.scale.setScalar(0.001);
     itGroup.visible = false;

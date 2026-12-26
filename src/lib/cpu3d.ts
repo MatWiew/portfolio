@@ -911,13 +911,13 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
     dieShaderMat.uniforms.uTime.value = elapsed;
 
     // Smooth vertical travel from 100% solid sealed package (0.0) to full 7-layer breakdown (1.0)
-    layerIhs.position.y = 0.0 + 1.32 * e;
-    layerTim.position.y = 0.042 + 0.88 * e;
-    layerDies.position.y = 0.028 + 0.48 * e;
-    layerInterposer.position.y = 0.014 + 0.06 * e;
-    layerSubstrate.position.y = 0.0 - 0.36 * e;
-    layerLgaPads.position.y = -0.028 - 0.78 * e;
-    layerSocket.position.y = 0.0 - 1.24 * e;
+    layerIhs.position.y = 0.0 + 1.56 * e;
+    layerTim.position.y = 0.042 + 1.06 * e;
+    layerDies.position.y = 0.028 + 0.56 * e;
+    layerInterposer.position.y = 0.014 + 0.08 * e;
+    layerSubstrate.position.y = 0.0 - 0.42 * e;
+    layerLgaPads.position.y = -0.028 - 0.94 * e;
+    layerSocket.position.y = 0.0 - 1.48 * e;
 
     // Hide enclosed semiconductor/TIM/LGA layers when completely closed to eliminate any Z-fighting
     const showInternals = e > 0.018;
