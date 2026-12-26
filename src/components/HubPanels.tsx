@@ -5,7 +5,13 @@ import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
 import { useWorld, type WorldId } from "./WorldProvider";
 
-export function HubPanels({ locale }: { locale: Locale }) {
+export function HubPanels({
+  locale,
+  stacked = false,
+}: {
+  locale: Locale;
+  stacked?: boolean;
+}) {
   const dict = getDictionary(locale);
   const router = useRouter();
   const { transitionTo, hoveredWorld, setHoveredWorld } = useWorld();
@@ -23,7 +29,7 @@ export function HubPanels({ locale }: { locale: Locale }) {
     if (e.pointerType === "mouse") {
       const nx = (px / Math.max(rect.width, 1)) * 2 - 1;
       const ny = (py / Math.max(rect.height, 1)) * 2 - 1;
-      el.style.transform = `perspective(1000px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg) translateY(-3px)`;
+      el.style.transform = `perspective(1000px) rotateX(${(-ny * 3.0).toFixed(2)}deg) rotateY(${(nx * 3.0).toFixed(2)}deg) translateY(-2px)`;
     }
   }
 
@@ -56,12 +62,19 @@ export function HubPanels({ locale }: { locale: Locale }) {
 
   return (
     <section aria-label={dict.hub.exploreWorlds} className="w-full">
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 xl:gap-7">
+      <div
+        className={
+          stacked
+            ? "flex flex-col gap-6"
+            : "grid grid-cols-1 gap-6 lg:grid-cols-3 xl:gap-7"
+        }
+      >
         {/* ----------------------------------------------------------------
             WORLD 1: MECHANIKA — CAD Graphite Surface + Precision L-Brackets
             ---------------------------------------------------------------- */}
         <a
           href={`/${locale}/mechanical`}
+          data-world-card="mech"
           data-spilling={hoveredWorld === "mech" ? "true" : undefined}
           onMouseEnter={() => {
             router.prefetch(`/${locale}/mechanical`);
@@ -75,7 +88,7 @@ export function HubPanels({ locale }: { locale: Locale }) {
           onPointerMove={handlePanelPointerMove}
           onPointerLeave={handlePanelPointerLeave}
           onClick={(e) => handlePanelClick(e, `/${locale}/mechanical`, "mech")}
-          className="world-spill-trigger cad-grid group relative flex min-h-[215px] flex-col justify-between border border-[#ff4d00]/45 p-6 text-[#e8e8e6] will-change-transform transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#ff4d00] hover:shadow-[0_16px_38px_-14px_rgba(255,77,0,0.45)] focus-visible:outline-[#ff4d00]"
+          className="world-spill-trigger cad-grid group relative flex min-h-[195px] flex-col justify-between border border-[#ff4d00]/45 p-6 text-[#e8e8e6] will-change-transform transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#ff4d00] hover:shadow-[0_16px_38px_-14px_rgba(255,77,0,0.45)] focus-visible:outline-[#ff4d00]"
         >
           <span aria-hidden="true" className="world-spill-layer world-spill-mech" />
           <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-20 h-3 w-3 border-l-2 border-t-2 border-[#ff4d00]" />
@@ -95,17 +108,17 @@ export function HubPanels({ locale }: { locale: Locale }) {
             </span>
           </div>
 
-          <div className="relative z-10 mt-10">
+          <div className="relative z-10 mt-8">
             <h2
               className="text-3xl font-black tracking-tight uppercase"
               style={{ fontFamily: "var(--font-archivo), sans-serif" }}
             >
               {p.mechanical.title}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#b8bcc4]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#b8bcc4]">
               {p.mechanical.subtitle}
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#ff4d00]">
+            <div className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#ff4d00]">
               <span>{p.mechanical.cta}</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
             </div>
@@ -113,10 +126,11 @@ export function HubPanels({ locale }: { locale: Locale }) {
         </a>
 
         {/* ----------------------------------------------------------------
-            WORLD 2: IT — Brutalist Stone Slab + Electric Cobalt Block Shadow
+            WORLD 2: IT — Dark Obsidian & Electric Cobalt Brutalism
             ---------------------------------------------------------------- */}
         <a
           href={`/${locale}/it`}
+          data-world-card="it"
           data-spilling={hoveredWorld === "it" ? "true" : undefined}
           onMouseEnter={() => {
             router.prefetch(`/${locale}/it`);
@@ -130,33 +144,33 @@ export function HubPanels({ locale }: { locale: Locale }) {
           onPointerMove={handlePanelPointerMove}
           onPointerLeave={handlePanelPointerLeave}
           onClick={(e) => handlePanelClick(e, `/${locale}/it`, "it")}
-          className="world-spill-trigger group relative flex min-h-[215px] flex-col justify-between border-2 border-[#f4f1e8] bg-[#e6e2d6] p-6 text-[#0e0e0e] shadow-[7px_7px_0_#0033ff] will-change-transform transition-[transform,box-shadow] duration-200 ease-out hover:shadow-[10px_10px_0_#0033ff] focus-visible:outline-[#0033ff]"
+          className="world-spill-trigger group relative flex min-h-[195px] flex-col justify-between border-2 border-[#dce3f2] bg-[#111520] p-6 text-[#eef1f8] shadow-[6px_6px_0_#0044ff] will-change-transform transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#0044ff] hover:shadow-[9px_9px_0_#0044ff] focus-visible:outline-[#0044ff]"
         >
           <span aria-hidden="true" className="world-spill-layer world-spill-it" />
 
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[#0033ff]">
+            <span className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[#7aa2ff]">
               {p.it.tag}
             </span>
             <span
-              className="font-mono text-base text-[#0e0e0e] transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-0.5"
+              className="font-mono text-base text-[#dce3f2] transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-0.5"
               aria-hidden="true"
             >
               ↗
             </span>
           </div>
 
-          <div className="relative z-10 mt-10">
+          <div className="relative z-10 mt-8">
             <h2
               className="text-3xl font-black tracking-tight uppercase"
               style={{ fontFamily: "var(--font-archivo), sans-serif" }}
             >
               {p.it.title}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#383630]">
+            <p className="mt-1.5 text-sm leading-relaxed text-[#9ea8bc]">
               {p.it.subtitle}
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#0033ff]">
+            <div className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#6b9bff]">
               <span>{p.it.cta}</span>
               <span className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
             </div>
@@ -166,7 +180,7 @@ export function HubPanels({ locale }: { locale: Locale }) {
         {/* ----------------------------------------------------------------
             WORLD 3: KOREPETYCJE — Stacked Ruled Paper Sheet + Red Margin
             ---------------------------------------------------------------- */}
-        <div className="group relative flex min-h-[215px]">
+        <div className="group relative flex min-h-[195px]">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 translate-x-2 translate-y-2 border border-[#b8b1a0]/85 bg-[#dcd5c3] transition-transform duration-200 ease-out group-hover:translate-x-3 group-hover:translate-y-3"
@@ -174,6 +188,7 @@ export function HubPanels({ locale }: { locale: Locale }) {
 
           <a
             href={`/${locale}/tutoring`}
+            data-world-card="tutor"
             data-spilling={hoveredWorld === "tutor" ? "true" : undefined}
             onMouseEnter={() => {
               router.prefetch(`/${locale}/tutoring`);
@@ -207,17 +222,17 @@ export function HubPanels({ locale }: { locale: Locale }) {
               </span>
             </div>
 
-            <div className="relative z-10 mt-10 pl-3">
+            <div className="relative z-10 mt-8 pl-3">
               <h2
                 className="text-3xl font-medium leading-[1.05] tracking-tight"
                 style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
               >
                 {p.tutoring.title}
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#4f4b43]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#4f4b43]">
                 {p.tutoring.subtitle}
               </p>
-              <div className="mt-5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#141414]">
+              <div className="mt-4 inline-flex items-center gap-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#141414]">
                 <span>{p.tutoring.cta}</span>
                 <span className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">→</span>
               </div>

@@ -28,7 +28,7 @@ export type WorldId = "hub" | "mech" | "it" | "tutor";
 export const WORLD_BG: Record<WorldId, string> = {
   hub: "#0a0a0a",
   mech: "#15171a",
-  it: "#e6e2d6",
+  it: "#0a0c12",
   tutor: "#f8f6f0",
 };
 

@@ -189,19 +189,34 @@ export function createCarbonWeaveTexture(): THREE.CanvasTexture {
 }
 
 /**
- * Safely sets up damped drag-to-orbit on a WebGL canvas element.
+ * Safely sets up damped drag-to-orbit on a WebGL canvas element with:
+ * - Mouse pointer capture drag + hover tracking
+ * - Directional 1-finger touch lock (horizontal/diagonal drags orbit 360° smoothly without browser steal;
+ *   vertical swipes scroll the page natively)
+ * - Optional quick-tap callback (`onTap`) for mobile tap-to-explode interactions
  */
 export function attachOrbitDrag(
   element: HTMLElement,
   onDelta: (dx: number, dy: number) => void,
   onHover?: (nx: number, ny: number) => void,
-  onLeave?: () => void
+  onLeave?: () => void,
+  onTap?: () => void
 ): () => void {
   let activePointer: number | null = null;
   let lastX = 0;
   let lastY = 0;
 
+  // Dedicated 1-finger touch state for reliable mobile orbit vs vertical scroll
+  let touchActive = false;
+  let touchMode: "pending" | "orbit" | "scroll" = "pending";
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchLastX = 0;
+  let touchLastY = 0;
+  let touchStartTime = 0;
+
   const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return; // Handled by touch listeners below
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (activePointer !== null) return;
     activePointer = e.pointerId;
@@ -215,6 +230,7 @@ export function attachOrbitDrag(
   };
 
   const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (onHover) {
       const rect = element.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
@@ -232,6 +248,7 @@ export function attachOrbitDrag(
   };
 
   const onPointerUp = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     if (e.pointerId === activePointer) {
       activePointer = null;
       try {
@@ -242,17 +259,72 @@ export function attachOrbitDrag(
     }
   };
 
-  const onPointerLeave = () => {
+  const onPointerLeave = (e: PointerEvent) => {
+    if (e.pointerType === "touch") return;
     onLeave?.();
   };
 
-  element.style.touchAction = "pan-y";
+  const onTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1) {
+      touchActive = false;
+      return;
+    }
+    const t = e.touches[0];
+    touchActive = true;
+    touchMode = "pending";
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchLastX = t.clientX;
+    touchLastY = t.clientY;
+    touchStartTime = Date.now();
+  };
+
+  const onTouchMove = (e: TouchEvent) => {
+    if (!touchActive || e.touches.length !== 1) return;
+    const t = e.touches[0];
+
+    if (touchMode === "pending") {
+      const totalDx = t.clientX - touchStartX;
+      const totalDy = t.clientY - touchStartY;
+      const dist = Math.hypot(totalDx, totalDy);
+      if (dist > 7) {
+        // Horizontal or diagonal gesture locks to 3D orbit; pure vertical swipe scrolls page
+        touchMode = Math.abs(totalDx) >= Math.abs(totalDy) * 0.72 ? "orbit" : "scroll";
+      } else {
+        return;
+      }
+    }
+
+    if (touchMode === "orbit") {
+      if (e.cancelable) e.preventDefault();
+      const dx = t.clientX - touchLastX;
+      const dy = t.clientY - touchLastY;
+      touchLastX = t.clientX;
+      touchLastY = t.clientY;
+      onDelta(dx * 1.3, dy * 1.2);
+      onHover?.(0, 0);
+    }
+  };
+
+  const onTouchEnd = () => {
+    if (touchActive && touchMode === "pending" && Date.now() - touchStartTime < 320) {
+      onTap?.();
+    }
+    touchActive = false;
+    touchMode = "pending";
+  };
+
+  element.style.touchAction = "pan-y pinch-zoom";
   element.addEventListener("pointerdown", onPointerDown);
   element.addEventListener("pointermove", onPointerMove);
   element.addEventListener("pointerup", onPointerUp);
   element.addEventListener("pointercancel", onPointerUp);
   element.addEventListener("lostpointercapture", onPointerUp);
   element.addEventListener("pointerleave", onPointerLeave);
+  element.addEventListener("touchstart", onTouchStart, { passive: true });
+  element.addEventListener("touchmove", onTouchMove, { passive: false });
+  element.addEventListener("touchend", onTouchEnd, { passive: true });
+  element.addEventListener("touchcancel", onTouchEnd, { passive: true });
 
   return () => {
     element.removeEventListener("pointerdown", onPointerDown);
@@ -261,6 +333,10 @@ export function attachOrbitDrag(
     element.removeEventListener("pointercancel", onPointerUp);
     element.removeEventListener("lostpointercapture", onPointerUp);
     element.removeEventListener("pointerleave", onPointerLeave);
+    element.removeEventListener("touchstart", onTouchStart);
+    element.removeEventListener("touchmove", onTouchMove);
+    element.removeEventListener("touchend", onTouchEnd);
+    element.removeEventListener("touchcancel", onTouchEnd);
   };
 }
 

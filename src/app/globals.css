@@ -59,15 +59,15 @@
 }
 
 [data-world="it"] {
-  --bg: #e6e2d6;
-  --fg: #0e0e0e;
-  --muted: #4b4942;
-  --line: #0e0e0e;
-  --line-soft: rgba(14, 14, 14, 0.22);
-  --surface: #f4f1e8;
-  --accent: #0033ff;
+  --bg: #0a0c12;
+  --fg: #eef1f8;
+  --muted: #949eb3;
+  --line: #dce3f2;
+  --line-soft: rgba(220, 227, 242, 0.2);
+  --surface: #111520;
+  --accent: #0044ff;
   --accent-fg: #ffffff;
-  --nav-bg: rgba(230, 226, 214, 0.96);
+  --nav-bg: rgba(10, 12, 18, 0.94);
 }
 
 [data-world="tutor"] {
@@ -137,14 +137,14 @@ body {
 }
 
 .retro-window {
-  background-color: #f4f1e8;
-  border: 2px solid #0e0e0e;
-  box-shadow: 4px 4px 0 #0e0e0e;
+  background-color: #111520;
+  border: 2px solid #dce3f2;
+  box-shadow: 6px 6px 0 #0044ff;
 }
 
 .retro-btn {
-  border: 2px solid #0e0e0e;
-  box-shadow: 3px 3px 0 #0e0e0e;
+  border: 2px solid #dce3f2;
+  box-shadow: 3px 3px 0 #0044ff;
   transition:
     transform 120ms var(--ease-out),
     box-shadow 120ms var(--ease-out),
@@ -154,18 +154,18 @@ body {
 
 @media (hover: hover) and (pointer: fine) {
   .retro-btn:hover {
-    background-color: #0033ff;
+    background-color: #0044ff;
     color: #ffffff;
   }
   .retro-card-hover:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 6px 6px 0 #0e0e0e;
+    box-shadow: 7px 7px 0 #0044ff;
   }
 }
 
 .retro-btn:active {
   transform: translate(3px, 3px);
-  box-shadow: 0 0 0 #0e0e0e;
+  box-shadow: 0 0 0 #0044ff;
 }
 
 .retro-card-hover {
@@ -176,7 +176,7 @@ body {
 
 .retro-card-hover:active {
   transform: translate(4px, 4px);
-  box-shadow: 0 0 0 #0e0e0e;
+  box-shadow: 0 0 0 #0044ff;
 }
 
 .retro-stripe-bar {
@@ -303,16 +303,16 @@ body {
 }
 
 .world-spill-it {
-  background-color: #e6e2d6;
+  background-color: #0a0c12;
   background-image:
     radial-gradient(
-      circle 200px at var(--spill-x) var(--spill-y),
-      rgba(0, 51, 255, 0.34) 0%,
-      rgba(0, 51, 255, 0.12) 48%,
+      circle 210px at var(--spill-x) var(--spill-y),
+      rgba(0, 68, 255, 0.42) 0%,
+      rgba(0, 68, 255, 0.16) 48%,
       transparent 78%
     ),
-    radial-gradient(rgba(0, 51, 255, 0.32) 1.15px, transparent 1.15px),
-    radial-gradient(rgba(14, 14, 14, 0.16) 1.15px, transparent 1.15px);
+    radial-gradient(rgba(79, 124, 255, 0.36) 1.15px, transparent 1.15px),
+    radial-gradient(rgba(220, 227, 242, 0.12) 1.15px, transparent 1.15px);
   background-size: 100% 100%, 8px 8px, 8px 8px;
   background-position: 0 0, 0 0, 4px 4px;
 }
@@ -347,14 +347,14 @@ body {
 }
 
 .nav-spill-it {
-  background-color: rgba(230, 226, 214, 0.96);
+  background-color: rgba(10, 12, 18, 0.96);
   background-image:
     radial-gradient(
       circle 76px at var(--spill-x) var(--spill-y),
-      rgba(0, 51, 255, 0.28) 0%,
+      rgba(0, 68, 255, 0.44) 0%,
       transparent 78%
     ),
-    radial-gradient(rgba(0, 51, 255, 0.32) 1px, transparent 1px);
+    radial-gradient(rgba(79, 124, 255, 0.42) 1px, transparent 1px);
   background-size: 100% 100%, 6px 6px;
 }
 

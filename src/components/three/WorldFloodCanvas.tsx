@@ -148,10 +148,10 @@ const FRAGMENT_SHADER = /* glsl */ `
 
       // Fill completely once progress reaches 0.96
       float finalMask = max(ditherMask, smoothstep(0.95, 1.0, uProgress));
-      vec3 beige = vec3(0.902, 0.886, 0.839); // #e6e2d6
-      vec3 cobalt = vec3(0.0, 0.2, 1.0);     // #0033ff
-      float scan = mod(px.y, 4.0) < 1.0 ? 0.04 : 0.0;
-      vec3 col = mix(beige - vec3(scan), cobalt, edgeBand * (1.0 - smoothstep(0.82, 0.98, uProgress)));
+      vec3 obsidian = vec3(0.039, 0.047, 0.071); // #0a0c12
+      vec3 cobalt = vec3(0.0, 0.267, 1.0);       // #0044ff
+      float scan = mod(px.y, 4.0) < 1.0 ? 0.025 : 0.0;
+      vec3 col = mix(obsidian + vec3(scan * 0.6, scan * 0.8, scan * 1.4), cobalt, edgeBand * (1.0 - smoothstep(0.82, 0.98, uProgress)));
 
       float alpha = finalMask * uFade;
       gl_FragColor = vec4(col, alpha);

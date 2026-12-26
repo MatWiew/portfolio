@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactForm } from "@/components/ContactForm";
 import { CredentialsSection } from "@/components/CredentialsSection";
-import { HubPanels } from "@/components/HubPanels";
+import { HomeSpatialShowcase } from "@/components/HomeSpatialShowcase";
 import { Timeline } from "@/components/Timeline";
-import { HubMorphStage } from "@/components/three/HubMorphStage";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
@@ -69,14 +68,11 @@ export default async function HubPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Frameless Depth-Sandwich Hero */}
-      <HubMorphStage locale={locale} />
-
-      {/* 3 Clean World Portals (no inner mini-widgets) */}
-      <HubPanels locale={locale} />
+      {/* Continuous 2-column spatial Hero + 3 World Portals (Zero text obstruction) */}
+      <HomeSpatialShowcase locale={locale} />
 
       {/* Experience & Education Timeline */}
-      <div className="mt-16">
+      <div className="mt-8">
         <Timeline locale={locale} />
       </div>
 

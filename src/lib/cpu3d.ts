@@ -101,7 +101,7 @@ function extrudeHorizontalPlate(options: {
 }
 
 /**
- * High-res 1024×1024 brushed nickel IHS laser-etched markings texture.
+ * High-res 1024×1024 Stealth Matte-Black / DLC Gunmetal IHS laser-etched markings texture.
  */
 function createIhsTexture(): THREE.CanvasTexture {
   const size = 1024;
@@ -111,63 +111,63 @@ function createIhsTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Satin brushed nickel base
-    ctx.fillStyle = "#c8ced7";
+    // Dark satin brushed DLC gunmetal base
+    ctx.fillStyle = "#1b2029";
     ctx.fillRect(0, 0, size, size);
 
     // Subtle directional CNC brushing grain
     for (let y = 0; y < size; y += 2) {
-      const shade = 194 + ((y * 17) % 18) - 9;
-      ctx.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 10})`;
+      const shade = 25 + ((y * 13) % 12) - 6;
+      ctx.fillStyle = `rgb(${shade}, ${shade + 5}, ${shade + 13})`;
       ctx.fillRect(0, y, size, 1.5);
     }
 
-    // Fine chamfer border inlay
-    ctx.strokeStyle = "rgba(40, 48, 58, 0.22)";
-    ctx.lineWidth = 6;
+    // Crisp cobalt-tinted chamfer inlay border
+    ctx.strokeStyle = "rgba(110, 152, 255, 0.28)";
+    ctx.lineWidth = 5;
     ctx.strokeRect(36, 36, size - 72, size - 72);
 
-    // Pin-1 laser triangle indicator (bottom-left corner)
-    ctx.fillStyle = "#1c222b";
+    // Gold Pin-1 laser triangle indicator (bottom-left corner)
+    ctx.fillStyle = "#f2c55a";
     ctx.beginPath();
     ctx.moveTo(92, size - 92);
-    ctx.lineTo(148, size - 92);
-    ctx.lineTo(92, size - 148);
+    ctx.lineTo(150, size - 92);
+    ctx.lineTo(92, size - 150);
     ctx.closePath();
     ctx.fill();
 
-    // Precision laser-etched typography
-    ctx.fillStyle = "#2b323d";
+    // High-contrast silver-white laser-etched typography
+    ctx.fillStyle = "#e6edf7";
     ctx.font = "900 108px sans-serif";
     ctx.fillText("MW-X9", 118, 250);
 
-    ctx.fillStyle = "#3f4856";
+    ctx.fillStyle = "#9fb0c9";
     ctx.font = "700 38px monospace";
     ctx.fillText("64-CORE COMPUTE", 122, 318);
 
-    ctx.strokeStyle = "rgba(43, 50, 61, 0.45)";
+    ctx.strokeStyle = "rgba(159, 176, 201, 0.42)";
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(122, 356);
     ctx.lineTo(740, 356);
     ctx.stroke();
 
-    ctx.fillStyle = "#3c4452";
+    ctx.fillStyle = "#b8c6db";
     ctx.font = "600 28px monospace";
     ctx.fillText("5nm CHIPLET ARCH", 122, 412);
     ctx.fillText("2.5D CoWoS INTERPOSER", 122, 456);
     ctx.fillText("DIFFUSED IN EU · KRK 2026", 122, 500);
 
-    ctx.fillStyle = "#4d5665";
+    ctx.fillStyle = "#8798b2";
     ctx.font = "600 24px monospace";
     ctx.fillText("SN: MW2612-AGH-0094X", 122, 608);
     ctx.fillText("LGA-2048 · REV 2.7", 122, 646);
 
-    // Authentic 2D DataMatrix laser-etched square (bottom-right)
+    // Bright laser-etched 2D DataMatrix square (bottom-right)
     const dmX = 720;
     const dmY = 720;
     const cell = 14;
-    ctx.fillStyle = "#222933";
+    ctx.fillStyle = "#dce4f2";
     for (let r = 0; r < 14; r++) {
       for (let c = 0; c < 14; c++) {
         const border = r === 0 || c === 0 || (r === 13 && c % 2 === 0) || (c === 13 && r % 2 === 0);
@@ -330,19 +330,19 @@ function createSubstrateTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext("2d");
 
   if (ctx) {
-    // Rich dark emerald-cobalt substrate typical of high-end server CPUs
-    ctx.fillStyle = "#0e2220";
+    // Deep matte-obsidian 12-layer substrate PCB
+    ctx.fillStyle = "#0b0e15";
     ctx.fillRect(0, 0, size, size);
 
     // Subtle fiberglass weave
-    ctx.fillStyle = "rgba(255,255,255,0.02)";
+    ctx.fillStyle = "rgba(120,160,255,0.025)";
     for (let i = 0; i < size; i += 8) {
       ctx.fillRect(i, 0, 2, size);
       ctx.fillRect(0, i, size, 2);
     }
 
-    // Radial copper escape routing from center die field
-    ctx.strokeStyle = "rgba(80, 178, 162, 0.48)";
+    // Radial cobalt-blue copper escape routing from center die field
+    ctx.strokeStyle = "rgba(59, 130, 246, 0.52)";
     ctx.lineWidth = 2;
     const cx = size / 2;
     const cy = size / 2;
@@ -417,19 +417,19 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
   const texturesToDispose: THREE.Texture[] = [];
   const dummy = new THREE.Object3D();
 
-  // Shared PBR Materials
+  // Shared PBR Materials — Stealth Matte-Black / DLC Gunmetal finish
   const nickelMat = new THREE.MeshStandardMaterial({
-    color: 0xd0d6df,
-    metalness: 0.88,
-    roughness: 0.24,
-    envMapIntensity: 1.35,
+    color: 0x222733,
+    metalness: 0.78,
+    roughness: 0.28,
+    envMapIntensity: 1.45,
   });
   const ihsTopTex = createIhsTexture();
   texturesToDispose.push(ihsTopTex);
   const ihsTopMat = new THREE.MeshStandardMaterial({
     map: ihsTopTex,
-    metalness: 0.82,
-    roughness: 0.26,
+    metalness: 0.62,
+    roughness: 0.34,
     envMapIntensity: 1.35,
   });
   const goldMat = new THREE.MeshStandardMaterial({
@@ -450,10 +450,10 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
     roughness: 0.86,
   });
   const socketMat = new THREE.MeshStandardMaterial({
-    color: 0x191c22,
-    metalness: 0.65,
+    color: 0x12151c,
+    metalness: 0.68,
     roughness: 0.34,
-    envMapIntensity: 1.2,
+    envMapIntensity: 1.25,
   });
   const socketInnerMat = new THREE.MeshStandardMaterial({
     color: 0x262b35,
@@ -676,9 +676,9 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
     metalness: 0.22,
   });
   const subEdgeMat = new THREE.MeshStandardMaterial({
-    color: 0x0c1e1c,
+    color: 0x0b0e15,
     roughness: 0.55,
-    metalness: 0.18,
+    metalness: 0.2,
   });
   const substrateMesh = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.064, 2.22), [
     subEdgeMat,
@@ -748,7 +748,7 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
   const layerLgaPads = new THREE.Group();
   const lgaCarrier = new THREE.Mesh(
     new THREE.BoxGeometry(2.1, 0.02, 2.1),
-    new THREE.MeshStandardMaterial({ color: 0x0c1a18, roughness: 0.55, metalness: 0.2 })
+    new THREE.MeshStandardMaterial({ color: 0x0b0e15, roughness: 0.55, metalness: 0.22 })
   );
   layerLgaPads.add(lgaCarrier);
 
@@ -874,7 +874,7 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
 
   // Subtle vertical corner CAD alignment hairlines (visible only while exploded)
   const datumMat = new THREE.LineDashedMaterial({
-    color: 0x0e0e0e,
+    color: 0x5c8bff,
     dashSize: 0.05,
     gapSize: 0.06,
     transparent: true,
@@ -934,7 +934,7 @@ export function buildHyperCpuAssembly(): HyperCpuBuild {
       posAttr.needsUpdate = true;
       line.computeLineDistances();
     });
-    datumMat.opacity = Math.max(0, (e - 0.08) * 0.24);
+    datumMat.opacity = Math.max(0, (e - 0.08) * 0.34);
   };
 
   // Start completely closed & solid (0.0)

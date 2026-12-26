@@ -57,7 +57,7 @@ export default async function ItProjectDetailPage({
       <div className="mb-6">
         <Link
           href={`/${locale}/it`}
-          className="retro-btn inline-flex items-center bg-[#f4f1e8] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#0e0e0e]"
+          className="retro-btn inline-flex items-center bg-[#111520] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#eef1f8]"
         >
           {t.backToIt}
         </Link>
@@ -65,15 +65,15 @@ export default async function ItProjectDetailPage({
 
       <article className="retro-window animate-rise overflow-hidden">
         {/* Title bar */}
-        <div className="retro-stripe-bar flex items-center justify-between border-b-2 border-[#0e0e0e] bg-[#0e0e0e] px-4 py-2.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#f4f1e8]">
-          <span className="bg-[#0e0e0e] pr-3">
+        <div className="retro-stripe-bar flex items-center justify-between border-b-2 border-[#dce3f2] bg-[#0a0c12] px-4 py-2.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#eef1f8]">
+          <span className="bg-[#0a0c12] pr-3">
             DOSSIER // {project.slug.toUpperCase()}
           </span>
-          <span className="shrink-0 whitespace-nowrap bg-[#0e0e0e] pl-3 text-[#93b4ff]">{project.year}</span>
+          <span className="shrink-0 whitespace-nowrap bg-[#0a0c12] pl-3 text-[#7aa2ff]">{project.year}</span>
         </div>
 
         {/* Hero Media */}
-        <div className="relative aspect-[16/9] w-full overflow-hidden border-b-2 border-[#0e0e0e] bg-[#0e0e0e]">
+        <div className="relative aspect-[16/9] w-full overflow-hidden border-b-2 border-[#dce3f2]/35 bg-[#0a0c12]">
           {project.media.type === "image" && (
             <Image
               src={project.media.src}
@@ -88,17 +88,17 @@ export default async function ItProjectDetailPage({
           {project.media.type === "diagram-mictopc" && <MicToPcDiagram />}
 
           {project.media.type === "placeholder" && (
-            <div className="flex h-full w-full flex-col justify-between bg-[#0e0e0e] p-6 sm:p-10 font-mono text-[#f4f1e8]">
-              <span className="text-xs tracking-[0.12em] uppercase text-[#93b4ff]">
+            <div className="flex h-full w-full flex-col justify-between bg-[#0a0c12] p-6 sm:p-10 font-mono text-[#eef1f8]">
+              <span className="text-xs tracking-[0.12em] uppercase text-[#7aa2ff]">
                 HTTP // {project.media.domain}
               </span>
-              <div className="my-auto max-w-xl border-2 border-[#0033ff] bg-[#0033ff]/15 p-6">
+              <div className="my-auto max-w-xl border-2 border-[#0044ff] bg-[#0044ff]/15 p-6">
                 <p className="text-xl font-bold text-white">{project.title[locale]}</p>
-                <p className="mt-2 text-xs leading-relaxed text-[#d7e1ff]">
+                <p className="mt-2 text-xs leading-relaxed text-[#c7d7ff]">
                   {project.media.label[locale]}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#bdb8aa]">
+              <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#949eb3]">
                 {project.media.meta.map((line) => (
                   <span key={line}>{line}</span>
                 ))}
@@ -112,27 +112,27 @@ export default async function ItProjectDetailPage({
           <div className="space-y-6 lg:col-span-8">
             <div>
               <h1
-                className="text-3xl font-black tracking-tight text-[#0e0e0e] sm:text-4xl"
+                className="text-3xl font-black tracking-tight text-[#eef1f8] sm:text-4xl"
                 style={{ fontFamily: "var(--font-archivo), sans-serif" }}
               >
                 {project.title[locale]}
               </h1>
-              <p className="mt-3 text-base leading-relaxed text-[#383630]">
+              <p className="mt-3 text-base leading-relaxed text-[#a8b2c7]">
                 {project.summary[locale]}
               </p>
             </div>
 
             <section>
-              <h2 className="mb-3 font-mono text-xs font-bold tracking-[0.1em] uppercase text-[#0033ff]">
-                {"// "}{t.highlightsTitle}
+              <h2 className="mb-3 font-mono text-xs font-bold tracking-[0.1em] uppercase text-[#6b9bff]">
+                {t.highlightsTitle}
               </h2>
               <ul className="space-y-3">
                 {project.highlights[locale].map((bullet, i) => (
                   <li
                     key={i}
-                    className="flex gap-3 border-l-2 border-[#0e0e0e] pl-4 text-sm leading-relaxed text-[#22211e]"
+                    className="flex gap-3 border-l-2 border-[#0044ff] pl-4 text-sm leading-relaxed text-[#d7deed]"
                   >
-                    <span className="font-mono text-xs font-bold text-[#0033ff]">
+                    <span className="font-mono text-xs font-bold text-[#6b9bff]">
                       0{i + 1}
                     </span>
                     <span>{bullet}</span>
@@ -142,35 +142,35 @@ export default async function ItProjectDetailPage({
             </section>
           </div>
 
-          <aside className="space-y-5 border-t-2 border-[#0e0e0e] pt-5 lg:col-span-4 lg:border-l-2 lg:border-t-0 lg:pl-6 lg:pt-0">
+          <aside className="space-y-5 border-t-2 border-[#dce3f2]/25 pt-5 lg:col-span-4 lg:border-l-2 lg:border-t-0 lg:pl-6 lg:pt-0">
             <dl className="space-y-4 font-mono text-xs">
               <div>
-                <dt className="text-[#4b4942] uppercase">{t.roleLabel}</dt>
-                <dd className="mt-0.5 font-semibold text-[#0e0e0e]">
+                <dt className="text-[#949eb3] uppercase">{t.roleLabel}</dt>
+                <dd className="mt-0.5 font-semibold text-[#eef1f8]">
                   {project.role[locale]}
                 </dd>
               </div>
               <div>
-                <dt className="text-[#4b4942] uppercase">{t.yearLabel}</dt>
-                <dd className="mt-0.5 font-semibold text-[#0e0e0e]">
+                <dt className="text-[#949eb3] uppercase">{t.yearLabel}</dt>
+                <dd className="mt-0.5 font-semibold text-[#eef1f8]">
                   {project.year}
                 </dd>
               </div>
               {project.location && (
                 <div>
-                  <dt className="text-[#4b4942] uppercase">{t.locationLabel}</dt>
-                  <dd className="mt-0.5 font-semibold text-[#0e0e0e]">
+                  <dt className="text-[#949eb3] uppercase">{t.locationLabel}</dt>
+                  <dd className="mt-0.5 font-semibold text-[#eef1f8]">
                     {project.location[locale]}
                   </dd>
                 </div>
               )}
               <div>
-                <dt className="mb-2 text-[#4b4942] uppercase">{t.stackLabel}</dt>
+                <dt className="mb-2 text-[#949eb3] uppercase">{t.stackLabel}</dt>
                 <dd className="flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[#0e0e0e] bg-[#e6e2d6] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0e0e0e]"
+                      className="border border-[#dce3f2]/45 bg-[#0a0c12] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#dce3f2]"
                     >
                       {tag}
                     </span>
@@ -179,8 +179,8 @@ export default async function ItProjectDetailPage({
               </div>
             </dl>
 
-            <div className="space-y-2 border-t border-[#0e0e0e]/20 pt-4">
-              <p className="font-mono text-[11px] uppercase text-[#4b4942]">
+            <div className="space-y-2 border-t border-[#dce3f2]/20 pt-4">
+              <p className="font-mono text-[11px] uppercase text-[#949eb3]">
                 {t.linksTitle}
               </p>
               {project.links.map((link) => (
@@ -189,7 +189,7 @@ export default async function ItProjectDetailPage({
                   href={link.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="retro-btn inline-flex w-full items-center justify-between bg-[#0033ff] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-white"
+                  className="retro-btn inline-flex w-full items-center justify-between bg-[#0044ff] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-white"
                 >
                   <span>{link.label[locale]}</span>
                   <span aria-hidden="true">↗</span>
@@ -200,16 +200,16 @@ export default async function ItProjectDetailPage({
         </div>
 
         {/* Prev / Next */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#0e0e0e] bg-[#e6e2d6] px-6 py-4 font-mono text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#dce3f2]/30 bg-[#0a0c12] px-6 py-4 font-mono text-xs">
           <Link
             href={`/${locale}/it/${prev.slug}`}
-            className="font-semibold text-[#0e0e0e] underline-offset-4 hover:text-[#0033ff] hover:underline"
+            className="font-semibold text-[#dce3f2] underline-offset-4 hover:text-[#6b9bff] hover:underline"
           >
             {t.prevProject}: {prev.title[locale]}
           </Link>
           <Link
             href={`/${locale}/it/${next.slug}`}
-            className="font-semibold text-[#0e0e0e] underline-offset-4 hover:text-[#0033ff] hover:underline"
+            className="font-semibold text-[#dce3f2] underline-offset-4 hover:text-[#6b9bff] hover:underline"
           >
             {t.nextProject}: {next.title[locale]}
           </Link>

@@ -105,29 +105,29 @@ function NavPreSpill({
           className="h-full w-full overflow-visible"
           shapeRendering="crispEdges"
         >
-          {/* Irregular stepped pixel / Bayer-dither spill */}
+          {/* Irregular stepped pixel / Bayer-dither spill (Dark Obsidian & Electric Cobalt) */}
           <path
             d="M44,18 H132 V26 H156 V36 H166 V58 H154 V70 H144 V78 H126 V88 H110 V96 H94 V84 H74 V92 H58 V78 H40 V66 H30 V44 H38 V28 H44 Z"
-            fill="#e6e2d6"
-            stroke="#0033ff"
+            fill="#0a0c12"
+            stroke="#0044ff"
             strokeWidth="2.5"
           />
           {/* Cobalt Bayer dither pixel cluster & dripping satellites */}
-          <rect x="30" y="36" width="8" height="8" fill="#0033ff" />
-          <rect x="158" y="44" width="8" height="8" fill="#0033ff" />
-          <rect x="148" y="62" width="8" height="8" fill="#0033ff" />
-          <rect x="136" y="70" width="8" height="8" fill="#0033ff" />
-          <rect x="40" y="70" width="8" height="8" fill="#0033ff" />
-          <rect x="102" y="88" width="8" height="8" fill="#0033ff" />
-          <rect x="64" y="84" width="8" height="8" fill="#0033ff" />
+          <rect x="30" y="36" width="8" height="8" fill="#0044ff" />
+          <rect x="158" y="44" width="8" height="8" fill="#0044ff" />
+          <rect x="148" y="62" width="8" height="8" fill="#3b82f6" />
+          <rect x="136" y="70" width="8" height="8" fill="#0044ff" />
+          <rect x="40" y="70" width="8" height="8" fill="#3b82f6" />
+          <rect x="102" y="88" width="8" height="8" fill="#0044ff" />
+          <rect x="64" y="84" width="8" height="8" fill="#0044ff" />
           {/* Detached floating pixel droplets */}
-          <rect x="20" y="56" width="7" height="7" fill="#0033ff" />
-          <rect x="172" y="34" width="7" height="7" fill="#0033ff" />
-          <rect x="166" y="76" width="8" height="8" fill="#e6e2d6" stroke="#0033ff" strokeWidth="1.5" />
-          <rect x="118" y="98" width="7" height="7" fill="#0033ff" />
-          <rect x="86" y="98" width="6" height="6" fill="#0e0e0e" />
-          <rect x="48" y="94" width="6" height="6" fill="#0033ff" />
-          <rect x="136" y="14" width="6" height="6" fill="#0033ff" />
+          <rect x="20" y="56" width="7" height="7" fill="#0044ff" />
+          <rect x="172" y="34" width="7" height="7" fill="#3b82f6" />
+          <rect x="166" y="76" width="8" height="8" fill="#111520" stroke="#0044ff" strokeWidth="1.5" />
+          <rect x="118" y="98" width="7" height="7" fill="#0044ff" />
+          <rect x="86" y="98" width="6" height="6" fill="#dce3f2" />
+          <rect x="48" y="94" width="6" height="6" fill="#0044ff" />
+          <rect x="136" y="14" width="6" height="6" fill="#3b82f6" />
         </svg>
       </span>
     );
@@ -216,7 +216,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
       label: dict.nav.it,
       match: "prefix",
       worldId: "it",
-      hoverFg: "#0e0e0e",
+      hoverFg: "#ffffff",
     },
     {
       href: `/${locale}/tutoring`,
@@ -371,7 +371,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
           className="pointer-events-none absolute inset-0 -z-10 border-b backdrop-blur-sm transition-colors duration-300"
           style={{
             backgroundColor: "var(--nav-bg)",
-            borderColor: world === "it" ? "#0e0e0e" : "var(--line-soft)",
+            borderColor: "var(--line-soft)",
             borderBottomWidth: world === "it" ? "2px" : "1px",
           }}
         />
@@ -496,9 +496,6 @@ export function SiteNav({ locale }: { locale: Locale }) {
               href={switchHref}
               aria-label={`${dict.nav.langLabel}: ${otherLocale.toUpperCase()}`}
               className="inline-flex h-8 items-center gap-1 border border-[var(--line)] px-2.5 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--fg)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
-              style={{
-                borderColor: world === "it" ? "#0e0e0e" : undefined,
-              }}
             >
               <span className={locale === "en" ? "underline underline-offset-4" : "opacity-55"}>
                 EN
@@ -519,7 +516,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
               onClick={() => setOpen((prev) => !prev)}
               className="inline-flex h-8 w-8 items-center justify-center border md:hidden"
               style={{
-                borderColor: world === "it" ? "#0e0e0e" : "var(--line)",
+                borderColor: "var(--line)",
                 color: "var(--fg)",
               }}
             >
@@ -590,7 +587,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
                       : item.worldId === "tutor"
                         ? "nav-spill-tutor"
                         : "";
-                const isLightSpill = item.worldId === "it" || item.worldId === "tutor";
+                const isLightSpill = item.worldId === "tutor";
                 const isMobileSpilling = hoveredMobileHref === item.href;
                 const defaultFg = active ? "var(--accent)" : "var(--fg)";
                 return (

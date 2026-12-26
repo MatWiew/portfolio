@@ -21,30 +21,48 @@ import {
 } from "@/lib/threeUtils";
 import { useWorld } from "../WorldProvider";
 
-type StageMode = "mech" | "it" | "tutor";
+export type StageMode = "mech" | "it" | "tutor";
 
 const fallbackAirfoil = generateNaca4({ inverted: true, aoaDeg: 8, samples: 48 });
 const fallbackPath = nacaToSvgPath(fallbackAirfoil.outline, 420, 180, 32, true);
 
 /**
- * 2027 Depth-Sandwich Hero:
- * - z-0: Monumental "MATEUSZ WIEWIÓRA" typography spanning behind the 3D scene
- * - z-10: Frameless transparent alpha WebGL 3D stage overlapping the letterforms
- * - z-20: Discreet floating bio + mode switcher pills + ambient foreground accent
+ * Pure frameless alpha WebGL 3D stage for the Home Spatial Showcase.
+ * Lives cleanly inside the continuous right-hand sticky zone (or inline beneath mobile hero text)
+ * so zero typography is ever obstructed on any viewport.
  */
-export function HubMorphStage({ locale }: { locale: Locale }) {
+export function HubMorphStage({
+  locale,
+  scrollMode = "mech",
+}: {
+  locale: Locale;
+  scrollMode?: StageMode;
+}) {
   const dict = getDictionary(locale);
   const { hoveredWorld } = useWorld();
   const hostRef = useRef<HTMLDivElement>(null);
 
-  const [manualMode, setManualMode] = useState<StageMode>("mech");
+  const [manualMode, setManualMode] = useState<StageMode | null>(null);
   const [wireframe, setWireframe] = useState(false);
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false);
   const [fallbackMode, setFallbackMode] = useState(false);
 
+  // Clear manual pill override when user scrolls onto a different world card
+  const lastScrollModeRef = useRef<StageMode>(scrollMode);
+  useEffect(() => {
+    if (lastScrollModeRef.current !== scrollMode) {
+      lastScrollModeRef.current = scrollMode;
+      const id = window.setTimeout(() => setManualMode(null), 0);
+      return () => window.clearTimeout(id);
+    }
+  }, [scrollMode]);
+
   const activeMode: StageMode =
-    hoveredWorld && hoveredWorld !== "hub" ? hoveredWorld : manualMode;
+    hoveredWorld && hoveredWorld !== "hub"
+      ? hoveredWorld
+      : manualMode ?? scrollMode;
+
   const activeModeRef = useRef<StageMode>(activeMode);
   const hoveredWorldRef = useRef(hoveredWorld);
   const wireframeRef = useRef(wireframe);
@@ -86,12 +104,17 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       return () => window.clearTimeout(id);
     }
 
+    const computeCameraZ = (w: number, h: number) => {
+      const aspect = w / Math.max(h, 1);
+      return aspect < 1.05 ? 5.25 * Math.min(1.45, 1.05 / Math.max(aspect, 0.65)) : 5.25;
+    };
+
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
     renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
     renderer.setSize(width, height, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.24;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -100,21 +123,21 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     host.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const env = createStudioEnvironment(renderer);
+    const env = createStudioEnvironment(renderer, 0.06);
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 60);
-    camera.position.set(0, 0.36, 4.95);
+    camera.position.set(0, 0.12, computeCameraZ(width, height));
     camera.lookAt(0, 0, 0);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
-    const key = new THREE.DirectionalLight(0xffffff, 2.0);
+    scene.add(new THREE.AmbientLight(0xdce6ff, 0.58));
+    const key = new THREE.DirectionalLight(0xffffff, 2.35);
     key.position.set(4, 5, 5);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0xff4d00, 1.35);
+    const rim = new THREE.DirectionalLight(0xff4d00, 1.45);
     rim.position.set(-4, -2, -2);
     scene.add(rim);
-    const cool = new THREE.DirectionalLight(0x4f7cff, 0.9);
+    const cool = new THREE.DirectionalLight(0x4f7cff, 1.15);
     cool.position.set(3, -1, -4);
     scene.add(cool);
 
@@ -122,12 +145,12 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     scene.add(root);
 
     // ------------------------------------------------------------------
-    // 1. MECH GROUP — Centered Open-Tip NACA 4412 Wing + F1 Aero Cp Shader
+    // 1. MECH GROUP — Open-Tip NACA 4412 Wing + F1 Aero Cp Shader
     // ------------------------------------------------------------------
     const mechGroup = new THREE.Group();
     const wingBuild = buildNacaWingGeometry({
-      chord: 2.55,
-      span: 1.58,
+      chord: 2.5,
+      span: 1.56,
       samples: 64,
       bevel: true,
     });
@@ -179,18 +202,18 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     mechGroup.add(wingHolder);
 
     const mobile = isMobileViewport();
-    const streakCount = mobile ? 95 : 210;
+    const streakCount = mobile ? 90 : 190;
     const streakPositions = new Float32Array(streakCount * 3);
     const streakSeeds = new Float32Array(streakCount * 3);
     const streakColors = new Float32Array(streakCount * 3);
     for (let i = 0; i < streakCount; i++) {
-      const yBase = ((i % 14) - 6.5) * 0.17;
-      const zPos = (Math.random() - 0.5) * 1.5;
+      const yBase = ((i % 14) - 6.5) * 0.16;
+      const zPos = (Math.random() - 0.5) * 1.45;
       const phase = Math.random();
       streakSeeds[i * 3] = yBase;
       streakSeeds[i * 3 + 1] = zPos;
       streakSeeds[i * 3 + 2] = phase;
-      streakPositions[i * 3] = -2.4 + phase * 4.8;
+      streakPositions[i * 3] = -2.35 + phase * 4.7;
       streakPositions[i * 3 + 1] = yBase;
       streakPositions[i * 3 + 2] = zPos;
       const c = yBase < 0 ? new THREE.Color(0xff4505) : new THREE.Color(0x9ce2f7);
@@ -202,24 +225,23 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     streakGeo.setAttribute("position", new THREE.BufferAttribute(streakPositions, 3));
     streakGeo.setAttribute("color", new THREE.BufferAttribute(streakColors, 3));
     const streakMat = new THREE.PointsMaterial({
-      size: mobile ? 0.045 : 0.055,
+      size: mobile ? 0.044 : 0.052,
       vertexColors: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.9,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     mechGroup.add(new THREE.Points(streakGeo, streakMat));
-    mechGroup.rotation.set(-0.34, -0.5, -0.15);
+    mechGroup.rotation.set(-0.34, -0.48, -0.14);
     root.add(mechGroup);
 
     // ------------------------------------------------------------------
-    // 2. IT GROUP — Shared 7-Layer Hyper-Detailed Exploded Processor
-    //    (Compact 0.0 at rest -> smooth critically damped 1.0 on hover/scroll)
+    // 2. IT GROUP — Shared 7-Layer Stealth Matte-Black DLC Processor
     // ------------------------------------------------------------------
     const itGroup = new THREE.Group();
     const cpu = buildHyperCpuAssembly();
-    cpu.root.scale.setScalar(0.82);
+    cpu.root.scale.setScalar(0.76);
     cpu.root.rotation.set(0.24, -0.6, 0.03);
     itGroup.add(cpu.root);
     itGroup.scale.setScalar(0.001);
@@ -230,7 +252,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     // 3. TUTOR GROUP — Clean Opaque Stereometric Icosahedron
     // ------------------------------------------------------------------
     const tutorGroup = new THREE.Group();
-    const polyGeo = new THREE.IcosahedronGeometry(1.16, 0);
+    const polyGeo = new THREE.IcosahedronGeometry(1.12, 0);
     const polyMat = new THREE.MeshStandardMaterial({
       color: 0xf4f0e4,
       roughness: 0.68,
@@ -271,15 +293,18 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     let pitchOffset = 0;
     let targetYaw = 0;
     let targetPitch = 0;
+    let yawVel = 0;
+    let pitchVel = 0;
     let hoverX = 0;
     let hoverY = 0;
     let scrollProgress = 0;
     let inView = true;
 
-    // Zero-bounce CPU explosion state with Schmitt-trigger proximity hover
+    // Zero-bounce CPU explosion state with Schmitt-trigger hover & mobile tap-to-explode
     let cpuExplode = 0.0;
     let cpuExplodeVel = 0.0;
     let isPointerNearCenter = false;
+    let touchExploded = false;
     let isDragging = false;
     let cpuLeaveTimer: number | null = null;
 
@@ -290,12 +315,14 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       }
     };
 
-    const onHeroPointerDown = () => {
+    const onHeroPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       clearCpuLeaveTimer();
       isDragging = true;
       isPointerNearCenter = true;
     };
-    const onHeroPointerUp = () => {
+    const onHeroPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
       isDragging = false;
     };
     renderer.domElement.addEventListener("pointerdown", onHeroPointerDown);
@@ -305,8 +332,12 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     const cleanupDrag = attachOrbitDrag(
       renderer.domElement,
       (dx, dy) => {
-        targetYaw += dx * 0.0075;
-        targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.0055, -0.6, 0.65);
+        const dYaw = dx * 0.0075;
+        const dPitch = dy * 0.0055;
+        targetYaw += dYaw;
+        targetPitch = THREE.MathUtils.clamp(targetPitch + dPitch, -0.6, 0.65);
+        yawVel = dYaw * 15;
+        pitchVel = dPitch * 11;
       },
       (nx, ny) => {
         hoverX = nx;
@@ -328,6 +359,11 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
           isPointerNearCenter = false;
           cpuLeaveTimer = null;
         }, 140);
+      },
+      () => {
+        if (activeModeRef.current === "it") {
+          touchExploded = !touchExploded;
+        }
       }
     );
 
@@ -339,7 +375,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       (entries) => {
         inView = entries.some((entry) => entry.isIntersecting);
       },
-      { threshold: 0.05 }
+      { threshold: 0.02 }
     );
     observer.observe(host);
 
@@ -347,6 +383,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       const w = Math.max(host.clientWidth, 1);
       const h = Math.max(host.clientHeight, 1);
       camera.aspect = w / h;
+      camera.position.z = computeCameraZ(w, h);
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
       renderer.setSize(w, h, false);
@@ -365,6 +402,14 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       const dt = Math.min(timer.getDelta(), 0.05);
       if (!pausedRef.current) elapsed += dt;
 
+      if (!isDragging && (Math.abs(yawVel) > 0.001 || Math.abs(pitchVel) > 0.001)) {
+        targetYaw += yawVel * dt;
+        targetPitch = THREE.MathUtils.clamp(targetPitch + pitchVel * dt, -0.6, 0.65);
+        const decay = Math.exp(-5.5 * dt);
+        yawVel *= decay;
+        pitchVel *= decay;
+      }
+
       const target = activeModeRef.current;
       const lerpFactor = 1 - Math.exp(-7.5 * dt);
       weights.mech = THREE.MathUtils.lerp(weights.mech, target === "mech" ? 1 : 0, lerpFactor);
@@ -375,9 +420,9 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       itGroup.visible = weights.it > 0.015;
       tutorGroup.visible = weights.tutor > 0.015;
 
-      mechGroup.scale.setScalar(Math.max(0.001, weights.mech * 1.06));
-      itGroup.scale.setScalar(Math.max(0.001, weights.it * 1.08));
-      tutorGroup.scale.setScalar(Math.max(0.001, weights.tutor * 1.04));
+      mechGroup.scale.setScalar(Math.max(0.001, weights.mech * 1.02));
+      itGroup.scale.setScalar(Math.max(0.001, weights.it * 1.02));
+      tutorGroup.scale.setScalar(Math.max(0.001, weights.tutor * 1.02));
 
       const wf = wireframeRef.current;
       wingMesh.material = wf ? wingCarbonMat : wingCpMat;
@@ -387,21 +432,22 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       polyMat.wireframe = wf;
       cpu.setWireframe(wf);
 
+      const pageScrollBias = Math.min(1, window.scrollY / 900);
       yawOffset = THREE.MathUtils.lerp(
         yawOffset,
-        targetYaw + hoverX * 0.25 + scrollProgress * 0.34,
+        targetYaw + hoverX * 0.22 + pageScrollBias * 0.55 + scrollProgress * 0.14,
         1 - Math.exp(-6 * dt)
       );
       pitchOffset = THREE.MathUtils.lerp(
         pitchOffset,
-        targetPitch + hoverY * 0.14 + scrollProgress * 0.14,
+        targetPitch + hoverY * 0.12 + scrollProgress * 0.08,
         1 - Math.exp(-6 * dt)
       );
-      root.rotation.y = yawOffset + Math.sin(elapsed * 0.35) * 0.08;
+      root.rotation.y = yawOffset + Math.sin(elapsed * 0.35) * 0.07;
       root.rotation.x = pitchOffset;
 
       if (mechGroup.visible) {
-        const dynAoa = THREE.MathUtils.clamp(9.5 + hoverY * 5.0 + scrollProgress * 3.5, 2, 18);
+        const dynAoa = THREE.MathUtils.clamp(9.5 + hoverY * 4.5 + scrollProgress * 2.5, 2, 18);
         wingCpMat.uniforms.uAoa.value = dynAoa;
         wingHolder.rotation.z = THREE.MathUtils.lerp(
           wingHolder.rotation.z,
@@ -414,27 +460,23 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
           const yBase = streakSeeds[i * 3];
           const zPos = streakSeeds[i * 3 + 1];
           const phase = (streakSeeds[i * 3 + 2] + elapsed * 0.38) % 1;
-          const x = -2.4 + phase * 4.8;
+          const x = -2.35 + phase * 4.7;
           const influence = Math.exp(-Math.pow(x / 1.15, 2));
-          const deflection = (yBase < 0 ? -0.28 : 0.14) * influence;
-          const wakeOsc = x > 0.85 ? Math.sin(x * 5 - elapsed * 5 + i) * 0.045 : 0;
+          const deflection = (yBase < 0 ? -0.26 : 0.14) * influence;
+          const wakeOsc = x > 0.82 ? Math.sin(x * 5 - elapsed * 5 + i) * 0.042 : 0;
           posAttr.setXYZ(i, x, yBase + deflection + wakeOsc, zPos);
         }
         posAttr.needsUpdate = true;
       }
 
       if (itGroup.visible) {
-        const scrollExp = THREE.MathUtils.smoothstep(scrollProgress, 0.08, 0.65);
-        const targetCpuExp = Math.max(
-          isPointerNearCenter || hoveredWorldRef.current === "it" ? 1.0 : 0.0,
-          scrollExp
-        );
-        const stepped = stepCriticallyDamped(cpuExplode, cpuExplodeVel, targetCpuExp, 5.0, dt);
+        const targetCpuExp =
+          isPointerNearCenter || touchExploded || hoveredWorldRef.current === "it" ? 1.0 : 0.0;
+        const stepped = stepCriticallyDamped(cpuExplode, cpuExplodeVel, targetCpuExp, 5.2, dt);
         cpuExplode = THREE.MathUtils.clamp(stepped.value, 0.0, 1.0);
         cpuExplodeVel = cpuExplode === 0.0 || cpuExplode === 1.0 ? 0.0 : stepped.velocity;
         cpu.setExplosion(cpuExplode, elapsed);
       } else if (cpuExplode !== 0.0) {
-        // Reset smoothly to compact when hidden so next switch starts sealed
         cpuExplode = 0.0;
         cpuExplodeVel = 0.0;
         cpu.setExplosion(0.0, elapsed);
@@ -449,7 +491,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
         target === "mech"
           ? new THREE.Color(0xff4d00)
           : target === "it"
-            ? new THREE.Color(0x0033ff)
+            ? new THREE.Color(0x0044ff)
             : new THREE.Color(0xf0ede4);
       rim.color.lerp(rimTarget, 0.08);
 
@@ -485,124 +527,96 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
 
   const haloColor =
     activeMode === "mech"
-      ? "rgba(255,77,0,0.16)"
+      ? "rgba(255,77,0,0.18)"
       : activeMode === "it"
-        ? "rgba(0,51,255,0.2)"
+        ? "rgba(0,68,255,0.22)"
         : "rgba(248,246,240,0.12)";
 
   return (
-    <section className="relative w-full pb-8 pt-2 sm:pb-10 lg:pb-12">
-      {/* Depth-Sandwich Stage */}
-      <div className="relative flex min-h-[300px] w-full items-center justify-center sm:min-h-[390px] lg:min-h-[450px]">
-        {/* Ambient radial light halo bleeding behind 3D model & letters */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-colors duration-500"
-          style={{
-            background: `radial-gradient(ellipse 52% 58% at 50% 48%, ${haloColor} 0%, rgba(10,10,10,0) 74%)`,
-          }}
-        />
+    <div className="relative flex w-full flex-col items-center">
+      {/* Ambient radial light halo seamlessly blending into the dark #0a0a0a ground */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-colors duration-500"
+        style={{
+          background: `radial-gradient(ellipse 68% 64% at 50% 48%, ${haloColor} 0%, rgba(10,10,10,0) 72%)`,
+        }}
+      />
 
-        {/* Layer 0 (BEHIND 3D): Monumental Full-Width Typography */}
-        <div className="pointer-events-none relative z-0 flex w-full select-none flex-col items-center justify-center text-center">
-          <h1
-            className="bg-gradient-to-b from-white via-[#dedede] to-[#686868] bg-clip-text text-[clamp(3.15rem,11.6vw,10.2rem)] font-black leading-[0.84] tracking-[-0.04em] uppercase text-transparent"
-            style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-          >
-            Mateusz
-            <br />
-            Wiewióra
-          </h1>
-        </div>
+      <div className="relative h-[300px] w-full sm:h-[380px] lg:h-[490px] xl:h-[540px]">
+        <div ref={hostRef} className="h-full w-full" />
 
-        {/* Layer 1 (IN FRONT OF LETTERS): Frameless Transparent Alpha 3D Sculpture */}
-        <div className="absolute inset-0 z-10 h-full w-full">
-          <div ref={hostRef} className="h-full w-full" />
-
-          {(!ready || fallbackMode) && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
-              <svg
-                viewBox="0 0 420 180"
-                className="h-auto w-full max-w-[380px]"
-                role="img"
-                aria-label={dict.hub.stage.fallbackCaption}
-              >
-                <path
-                  d={fallbackPath}
-                  fill="rgba(255,77,0,0.22)"
-                  stroke="#ff4d00"
-                  strokeWidth="2.2"
-                />
-              </svg>
-            </div>
-          )}
-        </div>
+        {(!ready || fallbackMode) && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+            <svg
+              viewBox="0 0 420 180"
+              className="h-auto w-full max-w-[360px]"
+              role="img"
+              aria-label={dict.hub.stage.fallbackCaption}
+            >
+              <path
+                d={fallbackPath}
+                fill="rgba(255,77,0,0.22)"
+                stroke="#ff4d00"
+                strokeWidth="2.2"
+              />
+            </svg>
+          </div>
+        )}
       </div>
 
-      {/* Layer 2: Minimal Bottom HUD Bar (1-line bio + floating mode pills) */}
-      <div className="relative z-20 mt-2 flex flex-col gap-4 border-t border-white/15 pt-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="max-w-xl">
-          <p className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] uppercase text-[#a8a8a8]">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
-            {dict.hub.status}
-          </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-[#cfcfcf]">
-            {dict.hub.intro}
-          </p>
-        </div>
+      {/* Minimal floating mode pills */}
+      <div className="relative z-10 mt-2 flex flex-wrap items-center justify-center gap-1.5">
+        {(["mech", "it", "tutor"] as StageMode[]).map((mode) => {
+          const isActive = activeMode === mode;
+          const modeAccent =
+            mode === "mech" ? "#ff4d00" : mode === "it" ? "#0044ff" : "#f8f6f0";
+          const modeText =
+            mode === "tutor" && isActive ? "#0a0a0a" : isActive ? "#ffffff" : "#b8b8b8";
+          return (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setManualMode(mode)}
+              className="cursor-pointer border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase backdrop-blur-md transition-colors"
+              style={{
+                borderColor: isActive ? modeAccent : "rgba(255,255,255,0.18)",
+                backgroundColor: isActive ? modeAccent : "rgba(18,18,18,0.68)",
+                color: modeText,
+              }}
+            >
+              {dict.hub.stage.modes[mode]}
+            </button>
+          );
+        })}
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {(["mech", "it", "tutor"] as StageMode[]).map((mode) => {
-            const isActive = activeMode === mode;
-            const modeAccent =
-              mode === "mech" ? "#ff4d00" : mode === "it" ? "#0033ff" : "#f8f6f0";
-            const modeText =
-              mode === "tutor" && isActive ? "#0a0a0a" : isActive ? "#ffffff" : "#b8b8b8";
-            return (
-              <button
-                key={mode}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setManualMode(mode)}
-                className="cursor-pointer border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase backdrop-blur-md transition-colors"
-                style={{
-                  borderColor: isActive ? modeAccent : "rgba(255,255,255,0.18)",
-                  backgroundColor: isActive ? modeAccent : "rgba(18,18,18,0.62)",
-                  color: modeText,
-                }}
-              >
-                {dict.hub.stage.modes[mode]}
-              </button>
-            );
-          })}
-
-          {!fallbackMode && (
-            <>
-              <button
-                type="button"
-                aria-pressed={wireframe}
-                onClick={() => setWireframe((v) => !v)}
-                className="cursor-pointer border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
-                style={{
-                  borderColor: wireframe ? "#ff4d00" : "rgba(255,255,255,0.18)",
-                  backgroundColor: wireframe ? "#ff4d00" : "rgba(18,18,18,0.62)",
-                  color: wireframe ? "#0a0a0a" : "#d4d4d4",
-                }}
-              >
-                {wireframe ? dict.hub.stage.wireframeOn : dict.hub.stage.wireframeOff}
-              </button>
-              <button
-                type="button"
-                aria-label={paused ? dict.hub.stage.playLabel : dict.hub.stage.pauseLabel}
-                onClick={() => setPaused((v) => !v)}
-                className="cursor-pointer border border-white/18 bg-[#121212]/62 px-2 py-1 font-mono text-[10px] text-[#d4d4d4] backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
-              >
-                {paused ? "▶" : "❚❚"}
-              </button>
-            </>
-          )}
-        </div>
+        {!fallbackMode && (
+          <>
+            <button
+              type="button"
+              aria-pressed={wireframe}
+              onClick={() => setWireframe((v) => !v)}
+              className="cursor-pointer border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
+              style={{
+                borderColor: wireframe ? "#ff4d00" : "rgba(255,255,255,0.18)",
+                backgroundColor: wireframe ? "#ff4d00" : "rgba(18,18,18,0.68)",
+                color: wireframe ? "#0a0a0a" : "#d4d4d4",
+              }}
+            >
+              {wireframe ? dict.hub.stage.wireframeOn : dict.hub.stage.wireframeOff}
+            </button>
+            <button
+              type="button"
+              aria-label={paused ? dict.hub.stage.playLabel : dict.hub.stage.pauseLabel}
+              onClick={() => setPaused((v) => !v)}
+              className="cursor-pointer border border-white/18 bg-[#121212]/68 px-2 py-1 font-mono text-[10px] text-[#d4d4d4] backdrop-blur-md transition-colors hover:border-white/50 hover:text-white"
+            >
+              {paused ? "▶" : "❚❚"}
+            </button>
+          </>
+        )}
       </div>
-    </section>
+    </div>
   );
 }

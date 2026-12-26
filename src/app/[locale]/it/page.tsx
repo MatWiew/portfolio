@@ -36,14 +36,14 @@ export default async function ItPage({
 
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-      <header className="animate-rise mb-8 border-b border-[#0e0e0e]/25 pb-6">
+      <header className="animate-rise mb-6 border-b border-[#dce3f2]/22 pb-6">
         <h1
-          className="text-4xl font-black tracking-tight uppercase text-[#0e0e0e] sm:text-5xl lg:text-6xl"
+          className="text-4xl font-black tracking-tight uppercase text-[#eef1f8] sm:text-5xl lg:text-6xl"
           style={{ fontFamily: "var(--font-archivo), sans-serif" }}
         >
           {dict.it.heading}
         </h1>
-        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#383630]">
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#949eb3]">
           {dict.it.intro}
         </p>
       </header>
