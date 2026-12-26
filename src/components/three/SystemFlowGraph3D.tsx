@@ -172,8 +172,8 @@ export function SystemFlowGraph3D({
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 50);
-    camera.position.set(0, 0.45, 6.2);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 0.42, 6.1);
+    camera.lookAt(0, -0.18, 0);
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.5));
     const key = new THREE.DirectionalLight(0xffffff, 1.8);
@@ -404,7 +404,7 @@ export function SystemFlowGraph3D({
         projVec.y += i % 2 === 0 ? 0.44 : -0.44;
         projVec.project(camera);
         const sx = THREE.MathUtils.clamp((projVec.x * 0.5 + 0.5) * hostW, 64, hostW - 64);
-        const sy = THREE.MathUtils.clamp((-projVec.y * 0.5 + 0.5) * hostH, 32, hostH - 42);
+        const sy = THREE.MathUtils.clamp((-projVec.y * 0.5 + 0.5) * hostH, 30, hostH - 54);
         el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
       }
 

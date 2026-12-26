@@ -144,10 +144,9 @@ export const en = {
     convergenceNote:
       "Coefficient monitor histories parsed directly from Fluent .out report files (drag-coeff-rfile.out and downforce-coeff-rfile.out). Click variant chips to toggle traces.",
     findingsTitle: "Key Engineering Findings",
-    videosTitle: "Flow Visualizations & Walkthrough",
+    videosTitle: "Flow Visualizations",
     videosNote:
       "Videos load on demand (preload=\"none\") to keep page weight minimal. Select a variant tab to inspect its animation alongside its converged aerodynamic data.",
-    insightTitle: "Simulation Setup & Insight Walkthrough",
     assumptionNote:
       "Reference area assumption: forces satisfy F = C · ½ρV² · A_ref with A_ref = 1 m² (unit chord c = 1 m, unit span b = 1 m). Corresponding chord Reynolds numbers are Re ≈ 2.05×10⁶ at 30 m/s and Re ≈ 4.10×10⁶ at 60 m/s.",
     stallCaution:

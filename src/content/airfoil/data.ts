@@ -112,15 +112,6 @@ export const airfoilVariants: AirfoilVariant[] = [
   },
 ];
 
-export const insightVideo = {
-  src: "/media/airfoil/insight.mp4",
-  poster: "/media/airfoil/insight.jpg",
-  caption: {
-    en: "Screen walkthrough of the ANSYS Workbench & Fluent project files, mesh, setup, and post-processing.",
-    pl: "Nagranie z przeglądu projektu w ANSYS Workbench i Fluent: siatka, ustawienia solvera oraz post-processing.",
-  },
-};
-
 export const solverSpecs: { label: Localized; value: string }[] = [
   {
     label: { en: "Solver / Release", pl: "Solver / Wersja" },

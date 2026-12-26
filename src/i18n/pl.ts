@@ -144,10 +144,9 @@ export const pl = {
     convergenceNote:
       "Przebiegi współczynników odczytane bezpośrednio z plików raportowych Fluent (.out). Kliknij warianty, aby włączać lub ukrywać krzywe.",
     findingsTitle: "Kluczowe wnioski inżynierskie",
-    videosTitle: "Wizualizacje przepływu i omówienie",
+    videosTitle: "Wizualizacje przepływu",
     videosNote:
       "Wideo ładuje się na żądanie (preload=\"none\"), aby nie obciążać strony. Wybierz zakładkę wariantu, aby obejrzeć animację razem z wynikami liczbowymi.",
-    insightTitle: "Omówienie konfiguracji i wyników symulacji",
     assumptionNote:
       "Założenie powierzchni odniesienia: siły spełniają zależność F = C · ½ρV² · A_ref przy A_ref = 1 m² (jednostkowa cięciwa c = 1 m oraz rozpiętość b = 1 m). Odpowiadające liczby Reynoldsa wynoszą Re ≈ 2,05×10⁶ dla 30 m/s oraz Re ≈ 4,10×10⁶ dla 60 m/s.",
     stallCaution:

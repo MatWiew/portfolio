@@ -112,7 +112,8 @@ export function WindTunnel3D({
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 80);
-    camera.position.set(0.7, 0.9, compact ? 5.6 : 5.4);
+    camera.position.set(0.15, 0.45, compact ? 5.5 : 5.3);
+    camera.lookAt(0, -0.03, 0);
 
     // Studio & suction lighting
     scene.add(new THREE.AmbientLight(0xffffff, 0.4));
@@ -313,13 +314,13 @@ export function WindTunnel3D({
     root.add(particles);
 
     // Orbit state
-    let yaw = -0.32;
-    let pitch = 0.14;
-    let targetYaw = -0.32;
-    let targetPitch = 0.14;
+    let yaw = -0.28;
+    let pitch = 0.08;
+    let targetYaw = -0.28;
+    let targetPitch = 0.08;
     resetViewRef.current = () => {
-      targetYaw = -0.32;
-      targetPitch = 0.14;
+      targetYaw = -0.28;
+      targetPitch = 0.08;
     };
 
     const cleanupDrag = attachOrbitDrag(renderer.domElement, (dx, dy) => {

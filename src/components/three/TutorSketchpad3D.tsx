@@ -207,8 +207,8 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
-    camera.position.set(0.4, 2.35, 6.4);
-    camera.lookAt(0, -0.1, 0);
+    camera.position.set(0, 1.85, 6.45);
+    camera.lookAt(0, -0.22, 0);
 
     const root = new THREE.Group();
     scene.add(root);
@@ -281,6 +281,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       0.1
     );
     surfaceGroup.add(normalArrow);
+    surfaceGroup.position.y = 0.1;
     root.add(surfaceGroup);
 
     // ------------------------------------------------------------------
@@ -390,10 +391,10 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
     root.add(treeGroup);
 
     // Orbit damping
-    let yaw = 0.55;
-    let pitch = 0.16;
-    let targetYaw = 0.55;
-    let targetPitch = 0.16;
+    let yaw = 0.48;
+    let pitch = 0.06;
+    let targetYaw = 0.48;
+    let targetPitch = 0.06;
 
     const cleanupDrag = attachOrbitDrag(renderer.domElement, (dx, dy) => {
       targetYaw += dx * 0.008;

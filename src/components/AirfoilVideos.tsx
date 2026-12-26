@@ -3,14 +3,11 @@
 import { useState } from "react";
 import {
   airfoilVariants,
-  insightVideo,
   type AirfoilVariant,
 } from "@/content/airfoil/data";
 import type { Locale } from "@/content/types";
-import { getDictionary } from "@/i18n";
 
 export function AirfoilVideos({ locale }: { locale: Locale }) {
-  const dict = getDictionary(locale);
   const [selectedId, setSelectedId] = useState<AirfoilVariant["id"]>("v3");
   const current =
     airfoilVariants.find((v) => v.id === selectedId) ?? airfoilVariants[0];
@@ -113,31 +110,6 @@ export function AirfoilVideos({ locale }: { locale: Locale }) {
             </p>
           </div>
         </div>
-      </div>
-
-      {/* Insight Walkthrough */}
-      <div className="border border-white/20 bg-[#111317] p-4 sm:p-6">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-mono text-xs font-semibold tracking-[0.1em] uppercase text-[#e8e8e6]">
-            {dict.airfoil.insightTitle}
-          </h3>
-          <span className="font-mono text-[10px] uppercase text-[#9ea4ac]">
-            7m 14s · 5.8 MB MP4 · preload=none
-          </span>
-        </div>
-        <video
-          controls
-          muted
-          playsInline
-          preload="none"
-          poster={insightVideo.poster}
-          className="aspect-video w-full bg-black"
-        >
-          <source src={insightVideo.src} type="video/mp4" />
-        </video>
-        <p className="mt-3 text-xs text-[#9ea4ac]">
-          {insightVideo.caption[locale]}
-        </p>
       </div>
     </div>
   );

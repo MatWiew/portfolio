@@ -93,7 +93,8 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     scene.environment = env.envMap;
 
     const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 60);
-    camera.position.set(0.4, 0.55, 5.2);
+    camera.position.set(0, 0.35, 5.05);
+    camera.lookAt(0, 0, 0);
 
     // Lighting
     const ambient = new THREE.AmbientLight(0xffffff, 0.45);
@@ -129,8 +130,10 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       roughness: 0.28,
       envMapIntensity: 1.25,
     });
+    const wingHolder = new THREE.Group();
     const wingMesh = new THREE.Mesh(wingBuild.geometry, wingMat);
-    mechGroup.add(wingMesh);
+    wingMesh.position.set(-0.25 * wingBuild.chordLength, 0.06, 0);
+    wingHolder.add(wingMesh);
 
     const wingEdgesMat = new THREE.LineBasicMaterial({
       color: 0xff4d00,
@@ -141,7 +144,9 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       new THREE.EdgesGeometry(wingBuild.geometry, 26),
       wingEdgesMat
     );
-    mechGroup.add(wingEdges);
+    wingEdges.position.copy(wingMesh.position);
+    wingHolder.add(wingEdges);
+    mechGroup.add(wingHolder);
 
     const tipOutlinePts = generateNaca4({
       m: 0.04,
@@ -201,6 +206,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     // 2. IT GROUP — 5-Node 3D System Architecture Constellation
     // ------------------------------------------------------------------
     const itGroup = new THREE.Group();
+    itGroup.position.set(-0.04, -0.03, 0);
     const nodePositions = [
       new THREE.Vector3(-1.55, 0.25, 0.2),
       new THREE.Vector3(-0.55, -0.35, -0.35),
@@ -416,7 +422,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       root.rotation.x = pitchOffset;
 
       if (mechGroup.visible) {
-        wingMesh.rotation.z = THREE.MathUtils.lerp(wingMesh.rotation.z, hoverY * 0.18, 0.08);
+        wingHolder.rotation.z = THREE.MathUtils.lerp(wingHolder.rotation.z, hoverY * 0.18, 0.08);
         const posAttr = streakGeo.getAttribute("position") as THREE.BufferAttribute;
         const speed = 1.65;
         for (let i = 0; i < streakCount; i++) {
@@ -424,7 +430,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
           const zPos = streakSeeds[i * 3 + 1];
           const phase = (streakSeeds[i * 3 + 2] + elapsed * speed * 0.24) % 1;
           const x = -2.2 + phase * 4.4;
-          const influence = Math.exp(-Math.pow((x - 0.1) / 1.1, 2));
+          const influence = Math.exp(-Math.pow(x / 1.1, 2));
           const deflection = (yBase < 0 ? -0.26 : 0.14) * influence;
           const wakeOsc = x > 0.8 ? Math.sin(x * 5 - elapsed * 5 + i) * 0.04 : 0;
           posAttr.setXYZ(i, x, yBase + deflection + wakeOsc, zPos);
