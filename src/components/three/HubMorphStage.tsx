@@ -297,6 +297,8 @@ export function HubMorphStage({
     let pitchVel = 0;
     let hoverX = 0;
     let hoverY = 0;
+    let smoothedHoverX = 0;
+    let smoothedHoverY = 0;
     let scrollProgress = 0;
     let inView = true;
 
@@ -432,29 +434,25 @@ export function HubMorphStage({
       polyMat.wireframe = wf;
       cpu.setWireframe(wf);
 
+      const hoverSmooth = 1 - Math.exp(-5.5 * dt);
+      smoothedHoverX = THREE.MathUtils.lerp(smoothedHoverX, hoverX, hoverSmooth);
+      smoothedHoverY = THREE.MathUtils.lerp(smoothedHoverY, hoverY, hoverSmooth);
+
       const pageScrollBias = Math.min(1, window.scrollY / 900);
       yawOffset = THREE.MathUtils.lerp(
         yawOffset,
-        targetYaw + hoverX * 0.22 + pageScrollBias * 0.55 + scrollProgress * 0.14,
+        targetYaw + smoothedHoverX * 0.20 + pageScrollBias * 0.55 + scrollProgress * 0.14,
         1 - Math.exp(-6 * dt)
       );
       pitchOffset = THREE.MathUtils.lerp(
         pitchOffset,
-        targetPitch + hoverY * 0.12 + scrollProgress * 0.08,
+        targetPitch + smoothedHoverY * 0.10 + scrollProgress * 0.08,
         1 - Math.exp(-6 * dt)
       );
       root.rotation.y = yawOffset + Math.sin(elapsed * 0.35) * 0.07;
       root.rotation.x = pitchOffset;
 
       if (mechGroup.visible) {
-        const dynAoa = THREE.MathUtils.clamp(9.5 + hoverY * 4.5 + scrollProgress * 2.5, 2, 18);
-        wingCpMat.uniforms.uAoa.value = dynAoa;
-        wingHolder.rotation.z = THREE.MathUtils.lerp(
-          wingHolder.rotation.z,
-          ((dynAoa - 9.5) * Math.PI) / 180,
-          0.09
-        );
-
         const posAttr = streakGeo.getAttribute("position") as THREE.BufferAttribute;
         for (let i = 0; i < streakCount; i++) {
           const yBase = streakSeeds[i * 3];
