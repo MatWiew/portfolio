@@ -78,7 +78,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
     renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -372,7 +372,7 @@ export function HubMorphStage({ locale }: { locale: Locale }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     });
     resizeObserver.observe(host);
 

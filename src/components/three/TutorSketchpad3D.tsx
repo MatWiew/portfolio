@@ -197,7 +197,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
     renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -415,7 +415,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(getCappedPixelRatio(2, 1.5));
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     });
     resizeObserver.observe(host);
 
