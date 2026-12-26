@@ -63,45 +63,16 @@ export default async function HubPage({
   };
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Cockpit Hero: Typography + Live Morphing 3D Stage */}
-      <section className="animate-rise grid grid-cols-1 gap-6 pb-6 lg:grid-cols-12 lg:items-center lg:pb-7">
-        <div className="lg:col-span-5">
-          <div className="mb-3.5 flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[#c4c4c4]">
-            <span className="inline-flex items-center gap-2 border border-[#ededed]/40 px-2.5 py-1">
-              <span className="inline-block h-2 w-2 bg-[#4ade80]" aria-hidden="true" />
-              {dict.hub.status}
-            </span>
-          </div>
+      {/* Frameless Depth-Sandwich Hero */}
+      <HubMorphStage locale={locale} />
 
-          <h1
-            className="text-[clamp(2.4rem,5.4vw,4.7rem)] font-black leading-[0.92] tracking-[-0.03em] uppercase text-[#f2f2f2]"
-            style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-          >
-            Mateusz
-            <br />
-            Wiewióra
-          </h1>
-
-          <p className="mt-4 border-t border-[#ededed]/25 pt-3.5 font-mono text-xs font-semibold tracking-[0.08em] uppercase text-[#ededed]">
-            {dict.hub.role}
-          </p>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#bdbdbd]">
-            {dict.hub.intro}
-          </p>
-        </div>
-
-        <div className="lg:col-span-7">
-          <HubMorphStage locale={locale} />
-        </div>
-      </section>
-
-      {/* 3-World Spilling Portal Bento (visible on first screen on desktop) */}
+      {/* 3 Clean World Portals (no inner mini-widgets) */}
       <HubPanels locale={locale} />
 
       {/* Experience & Education Timeline */}
@@ -109,26 +80,21 @@ export default async function HubPage({
         <Timeline locale={locale} />
       </div>
 
-      {/* Relocated Certificates & Languages */}
+      {/* Single-line minimalist facts strip: certificates + languages */}
       <CredentialsSection locale={locale} />
 
       {/* Contact Section */}
       <section
         id="contact"
-        className="scroll-mt-20 border-t-2 border-[#ededed] pt-12 pb-10"
+        className="scroll-mt-20 border-t border-white/20 pt-12 pb-12"
       >
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#9a9a9a]">
-              {"// "}{dict.contact.eyebrow}
-            </p>
-            <h2
-              className="mt-1 text-3xl font-black tracking-tight uppercase sm:text-4xl"
-              style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-            >
-              {dict.contact.heading}
-            </h2>
-          </div>
+          <h2
+            className="text-3xl font-black tracking-tight uppercase sm:text-4xl"
+            style={{ fontFamily: "var(--font-archivo), sans-serif" }}
+          >
+            {dict.contact.heading}
+          </h2>
           <p className="max-w-md text-sm text-[#9a9a9a]">
             {dict.contact.subtitle}
           </p>

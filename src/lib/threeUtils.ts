@@ -263,3 +263,40 @@ export function attachOrbitDrag(
     element.removeEventListener("pointerleave", onPointerLeave);
   };
 }
+
+/**
+ * Observes an element's vertical scroll progress relative to the viewport center.
+ * Returns -1 below the viewport, 0 centered, and +1 scrolled upward past the top.
+ */
+export function observeScrollProgress(
+  element: HTMLElement,
+  onUpdate: (progress: number) => void
+): () => void {
+  if (typeof window === "undefined") return () => {};
+
+  let rafId = 0;
+  const compute = () => {
+    rafId = 0;
+    const rect = element.getBoundingClientRect();
+    const vh = window.innerHeight || 1;
+    const elCenter = rect.top + rect.height * 0.5;
+    const raw = (vh * 0.5 - elCenter) / (vh * 0.72 + rect.height * 0.25);
+    const clamped = Math.max(-1, Math.min(1, raw));
+    onUpdate(clamped);
+  };
+
+  const schedule = () => {
+    if (rafId !== 0) return;
+    rafId = window.requestAnimationFrame(compute);
+  };
+
+  compute();
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule, { passive: true });
+
+  return () => {
+    if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+  };
+}

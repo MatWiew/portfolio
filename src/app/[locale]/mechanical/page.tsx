@@ -45,12 +45,9 @@ export default async function MechanicalPage({
   return (
     <div className="cad-grid min-h-[calc(100dvh-3.5rem)]">
       <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-        {/* Header */}
-        <header className="animate-rise border-b border-white/25 pb-8">
-          <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-            {"// "}{m.eyebrow}
-          </p>
-          <div className="mt-3 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+        {/* Clean Editorial Header */}
+        <header className="animate-rise border-b border-white/18 pb-7">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
             <h1
               className="text-4xl font-black tracking-tight uppercase text-[#e8e8e6] sm:text-6xl lg:col-span-7"
               style={{ fontFamily: "var(--font-archivo), sans-serif" }}
@@ -61,84 +58,44 @@ export default async function MechanicalPage({
               {m.intro}
             </p>
           </div>
-          <div className="mt-6 flex flex-wrap gap-3 font-mono text-[11px] uppercase text-[#9ea4ac]">
-            <span className="border border-white/20 bg-[#111317] px-3 py-1">
-              AGH University of Krakow
-            </span>
-            <span className="border border-white/20 bg-[#111317] px-3 py-1">
-              B.Eng. Mechanical Engineering (EN)
-            </span>
-            <span className="border border-[#ff4d00]/60 bg-[#ff4d00]/10 px-3 py-1 text-[#ff4d00]">
-              2026 – Present
-            </span>
-          </div>
         </header>
 
-        {/* Interactive 3D Wind Tunnel Preview */}
-        <section className="mt-10 space-y-6">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#9ea4ac]">
-              {"// "}{m.featuredLabel} · {mechFeatured.code}
-            </p>
+        {/* Frameless 3D Wind Tunnel + Single Clean Action Bar (duplicate card removed) */}
+        <section className="mt-10 space-y-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <h2
+                className="text-2xl font-black tracking-tight uppercase text-[#e8e8e6] sm:text-3xl"
+                style={{ fontFamily: "var(--font-archivo), sans-serif" }}
+              >
+                {mechFeatured.title[locale]}
+              </h2>
+              <p className="mt-1 font-mono text-xs text-[#9ea4ac]">
+                {mechFeatured.subtitle[locale]} ·{" "}
+                <span className="text-[#ff4d00]">
+                  {mechFeatured.metrics.map((metric) => `${metric.label[locale]} ${metric.value}`).join(" · ")}
+                </span>
+              </p>
+            </div>
             <Link
               href={`/${locale}/mechanical/${mechFeatured.slug}`}
-              className="inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.1em] uppercase text-[#ff4d00] transition-transform hover:translate-x-1"
+              className="inline-flex items-center gap-2 border border-[#ff4d00] bg-[#ff4d00]/12 px-3.5 py-2 font-mono text-xs font-semibold uppercase text-[#ff4d00] transition-colors hover:bg-[#ff4d00] hover:text-[#0a0a0a]"
             >
               {m.openStudy}
             </Link>
           </div>
 
           <WindTunnel3D locale={locale} compact />
-
-          <Link
-            href={`/${locale}/mechanical/${mechFeatured.slug}`}
-            aria-label={mechFeatured.title[locale]}
-            className="group block border-2 border-[#e8e8e6]/80 bg-[#111317] p-6 transition-colors hover:border-[#ff4d00] sm:p-8"
-          >
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-              <div className="lg:col-span-7">
-                <span className="inline-block border border-[#ff4d00] bg-[#ff4d00]/10 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
-                  {mechFeatured.subtitle[locale]}
-                </span>
-                <h2
-                  className="mt-4 text-3xl font-black tracking-tight uppercase text-[#e8e8e6] sm:text-4xl"
-                  style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-                >
-                  {mechFeatured.title[locale]}
-                </h2>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#b4b8bf] sm:text-base">
-                  {mechFeatured.summary[locale]}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 border-t border-white/15 pt-5 font-mono sm:grid-cols-4 lg:col-span-5 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                {mechFeatured.metrics.map((metric) => (
-                  <div key={metric.label.en}>
-                    <p className="text-[10px] tracking-[0.1em] uppercase text-[#9ea4ac]">
-                      {metric.label[locale]}
-                    </p>
-                    <p className="mt-1 text-lg font-bold text-[#ff4d00]">
-                      {metric.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Link>
         </section>
 
         {/* Bottom 2-column grid: PLC + Upcoming */}
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* PLC Experience */}
-          <section className="border border-white/20 bg-[#111317] p-6 sm:p-8 lg:col-span-6">
-            <div className="flex items-center justify-between font-mono text-[11px] uppercase">
-              <span className="font-semibold tracking-[0.12em] text-[#ff4d00]">
-                {"// "}{m.automationLabel}
-              </span>
-              <span className="text-[#9ea4ac]">{mechPlcExperience.code}</span>
-            </div>
+        <div className="mt-14 grid grid-cols-1 gap-8 border-t border-white/15 pt-10 lg:grid-cols-12">
+          <section className="lg:col-span-6">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+              {m.automationLabel}
+            </p>
             <h2
-              className="mt-3 text-2xl font-black uppercase text-[#e8e8e6]"
+              className="mt-2 text-2xl font-black uppercase text-[#e8e8e6]"
               style={{ fontFamily: "var(--font-archivo), sans-serif" }}
             >
               {mechPlcExperience.company}
@@ -146,25 +103,24 @@ export default async function MechanicalPage({
             <p className="mt-1 font-mono text-xs text-[#9ea4ac]">
               {mechPlcExperience.role[locale]} · {mechPlcExperience.period[locale]} · {mechPlcExperience.location[locale]}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-[#c6cad0]">
+            <p className="mt-3 text-sm leading-relaxed text-[#c6cad0]">
               {mechPlcExperience.description[locale]}
             </p>
           </section>
 
-          {/* In Progress & Upcoming */}
-          <section className="border border-dashed border-white/30 bg-[#111317]/70 p-6 sm:p-8 lg:col-span-6">
-            <p className="font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[#9ea4ac]">
-              {"// "}{m.upcomingLabel}
+          <section className="lg:col-span-6 lg:border-l lg:border-white/15 lg:pl-8">
+            <p className="font-mono text-[10px] font-semibold tracking-[0.12em] uppercase text-[#9ea4ac]">
+              {m.upcomingLabel}
             </p>
             <h2
-              className="mt-3 text-2xl font-black uppercase text-[#e8e8e6]"
+              className="mt-2 text-2xl font-black uppercase text-[#e8e8e6]"
               style={{ fontFamily: "var(--font-archivo), sans-serif" }}
             >
               {m.upcomingTitle}
             </h2>
 
             {mechUpcoming.length === 0 ? (
-              <p className="mt-4 text-sm leading-relaxed text-[#b4b8bf]">
+              <p className="mt-3 text-sm leading-relaxed text-[#b4b8bf]">
                 {mechUpcomingEmpty[locale]}
               </p>
             ) : (

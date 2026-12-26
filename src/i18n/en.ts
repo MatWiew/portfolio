@@ -19,18 +19,18 @@ export const en = {
   hub: {
     role: "Software & Mechanical Engineering",
     intro:
-      "Mechanical Engineering student at AGH University of Krakow (English-taught B.Eng.), certified IT Technician, commercial web experience across MERN and WordPress/WooCommerce, and international internship experience in Portugal.",
-    status: "Open to internships & junior roles · Kraków (Hybrid / Remote)",
+      "Mechanical Engineering student at AGH Krakow, certified IT Technician, and web developer.",
+    status: "Open to internships & junior roles · Kraków",
     exploreWorlds: "Select Domain",
     stage: {
       modes: {
-        mech: "01 · CFD / CAD",
-        it: "02 · MW-OS 3D",
-        tutor: "03 · MATH / CS",
+        mech: "Mechanical",
+        it: "IT",
+        tutor: "Tutoring",
       },
-      dragHint: "Drag to orbit · Hover a domain below",
-      wireframeOn: "Wireframe: ON",
-      wireframeOff: "Wireframe: OFF",
+      dragHint: "Drag to orbit",
+      wireframeOn: "Mesh",
+      wireframeOff: "PBR",
       pauseLabel: "Pause 3D animation",
       playLabel: "Resume 3D animation",
       fallbackCaption: "Interactive 3D engineering artifact",
@@ -38,28 +38,28 @@ export const en = {
     panels: {
       mechanical: {
         index: "01",
-        tag: "CFD · ANSYS FLUENT · CAD · PLC",
+        tag: "CFD · ANSYS · PLC",
         title: "Mechanical",
-        subtitle: "Engineering projects, CFD simulations, and industrial automation.",
-        cta: "Enter workspace",
+        subtitle: "CFD simulations and industrial automation.",
+        cta: "Enter",
       },
       it: {
         index: "02",
-        tag: "REACT · NODE · PHP · C#",
+        tag: "REACT · PHP · C#",
         title: "IT",
-        subtitle: "Commercial web platforms, WooCommerce tooling, and desktop utilities.",
-        cta: "Open MW-OS",
+        subtitle: "Web platforms and desktop utilities.",
+        cta: "Open",
       },
       tutoring: {
         index: "03",
-        tag: "50+ HRS · MATH · CS · ONLINE",
+        tag: "50+ HRS · 100% ONLINE",
         title: "Tutoring",
-        subtitle: "One-on-one online lessons in mathematics, computer science, and IT Technician exam prep.",
-        cta: "Open notebook",
+        subtitle: "Math, CS, and IT Technician exam prep.",
+        cta: "Open",
       },
     },
     timelineTitle: "Experience & Education",
-    timelineSubtitle: "Verified chronology from internships, commercial work, teaching, and studies.",
+    timelineSubtitle: "Internships, commercial work, teaching, and studies.",
     credentials: {
       eyebrow: "CREDENTIALS",
       heading: "Certificates & Languages",
@@ -81,7 +81,7 @@ export const en = {
     osStatus: "READY",
     heading: "Software & Web Engineering",
     intro:
-      "Selected commercial builds, an international internship in Portugal, and a networked audio utility — built across MERN, WordPress/PHP, and C#.",
+      "Commercial builds, an international internship in Portugal, and desktop tooling.",
     filterLabel: "filter:",
     filters: {
       all: "all",
@@ -91,8 +91,8 @@ export const en = {
     },
     projectCount: "objects",
     openWindow: "Open dossier",
-    systemInfoTitle: "SYSTEM_INFO.SYS — Technical Stack",
-    certificatesTitle: "IT_CERTIFICATES.SYS — Verified Credentials",
+    systemInfoTitle: "Technical Stack",
+    certificatesTitle: "Certificates",
     workstation: {
       title: "MW-OS // 3D SYSTEM ARCHITECTURE",
       channelPrefix: "ARCH",
@@ -131,7 +131,7 @@ export const en = {
     metaTitle: "NACA 4412 Inverted 2D CFD Study — Mateusz Wiewióra",
     metaDescription:
       "ANSYS Fluent 26.1.0 2D steady SST k-ω CFD study of an inverted NACA 4412 wing across 30/60 m/s and 0°/10°/20° angles of attack.",
-    eyebrow: "CFD-001 // ANSYS FLUENT 26.1.0",
+    eyebrow: "CFD-001 · ANSYS Fluent 26.1.0",
     title: "NACA 4412 (Inverted)",
     subtitle: "2D CFD downforce, drag, and stall study across velocity and angle of attack.",
     goalTitle: "Study Objective",
@@ -209,9 +209,9 @@ export const en = {
       subtitle:
         "Switch between three models I use during 1:1 sessions: multivariable tangent planes, stereometric cross-sections, and binary tree traversal for the IT Technician exam.",
       tabs: {
-        surface: "01 · f(x,y) Tangent",
-        section: "02 · Solid Cross-Section",
-        tree: "03 · Binary Tree BFS / DFS",
+        surface: "f(x,y) Tangent",
+        section: "Solid Cross-Section",
+        tree: "Binary Tree BFS / DFS",
       },
       pointLabel: "Tangent point x₀",
       waveLabel: "Wave frequency k",

@@ -9,6 +9,7 @@ import {
   detectWebGLSupport,
   disposeObject3D,
   getCappedPixelRatio,
+  observeScrollProgress,
   prefersReducedMotion,
 } from "@/lib/threeUtils";
 
@@ -393,15 +394,20 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
     treeGroup.visible = false;
     root.add(treeGroup);
 
-    // Orbit damping
+    // Orbit damping + scroll parallax
     let yaw = 0.48;
     let pitch = 0.06;
     let targetYaw = 0.48;
     let targetPitch = 0.06;
+    let scrollProgress = 0;
 
     const cleanupDrag = attachOrbitDrag(renderer.domElement, (dx, dy) => {
       targetYaw += dx * 0.008;
       targetPitch = THREE.MathUtils.clamp(targetPitch + dy * 0.006, -0.55, 0.75);
+    });
+
+    const cleanupScroll = observeScrollProgress(host, (p) => {
+      scrollProgress = p;
     });
 
     let inView = true;
@@ -446,8 +452,8 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       sectionGroup.visible = curMode === "section";
       treeGroup.visible = curMode === "tree";
 
-      yaw = THREE.MathUtils.lerp(yaw, targetYaw, 1 - Math.exp(-7 * dt));
-      pitch = THREE.MathUtils.lerp(pitch, targetPitch, 1 - Math.exp(-7 * dt));
+      yaw = THREE.MathUtils.lerp(yaw, targetYaw + scrollProgress * 0.24, 1 - Math.exp(-7 * dt));
+      pitch = THREE.MathUtils.lerp(pitch, targetPitch + scrollProgress * 0.08, 1 - Math.exp(-7 * dt));
       root.rotation.y = yaw + (pausedRef.current ? 0 : Math.sin(elapsed * 0.35) * 0.08);
       root.rotation.x = pitch;
 
@@ -554,6 +560,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       observer.disconnect();
       resizeObserver.disconnect();
       cleanupDrag();
+      cleanupScroll();
       timer.dispose();
       disposeObject3D(root);
       renderer.dispose();
@@ -564,27 +571,9 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
   }, []);
 
   return (
-    <section className="notebook-card border border-[#c9c3b4] p-5 sm:p-7">
-      <div className="flex flex-col gap-2 border-b border-[#e0dbce] pb-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono text-[10px] font-semibold tracking-[0.14em] uppercase text-[#5c5850]">
-            {t.eyebrow}
-          </p>
-          <h2
-            className="mt-1 text-2xl font-medium text-[#141414] sm:text-3xl"
-            style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
-          >
-            {t.title}
-          </h2>
-        </div>
-        <p className="max-w-md text-xs leading-relaxed text-[#4f4b43] sm:text-sm">
-          {t.subtitle}
-        </p>
-      </div>
-
-      {/* Mode Tabs */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
+    <section className="space-y-4">
+      <div className="flex flex-col gap-3 border-b border-[#c9c3b4]/80 pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["surface", "section", "tree"] as SketchMode[]).map((tab) => {
             const active = mode === tab;
             return (
@@ -595,8 +584,8 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
                 onClick={() => setMode(tab)}
                 className="cursor-pointer border px-3 py-1.5 font-mono text-[11px] font-semibold uppercase transition-colors"
                 style={{
-                  borderColor: "#141414",
-                  backgroundColor: active ? "#141414" : "#fcfbf7",
+                  borderColor: active ? "#141414" : "rgba(20,20,20,0.22)",
+                  backgroundColor: active ? "#141414" : "rgba(252,251,247,0.7)",
                   color: active ? "#f8f6f0" : "#141414",
                 }}
               >
@@ -606,20 +595,41 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
           })}
         </div>
 
-        {!fallbackMode && (
-          <button
-            type="button"
-            aria-label={paused ? t.playLabel : t.pauseLabel}
-            onClick={() => setPaused((v) => !v)}
-            className="cursor-pointer border border-[#c9c3b4] px-2.5 py-1 font-mono text-[11px] text-[#141414] hover:border-[#141414]"
-          >
-            {paused ? "▶" : "❚❚"}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {mode === "surface" && (
+            <span className="font-mono text-[11px] text-[#3d3a34]">
+              <strong className="text-[#d9381e]">f({pointX.toFixed(2)}, 0.35) = {fxVal.toFixed(2)}</strong>
+              {" · "}∂f/∂x {dfdx.toFixed(2)} · ∂f/∂y {dfdy.toFixed(2)}
+            </span>
+          )}
+          {mode === "section" && (
+            <span className="font-mono text-[11px] text-[#3d3a34]">
+              <strong className="text-[#d9381e]">y = {sliceH.toFixed(2)}</strong>
+              {" · "}
+              {Math.abs(sliceH) < 1.6
+                ? locale === "pl"
+                  ? "kwadrat"
+                  : "square"
+                : locale === "pl"
+                  ? "wierzchołek"
+                  : "vertex"}
+            </span>
+          )}
+          {!fallbackMode && (
+            <button
+              type="button"
+              aria-label={paused ? t.playLabel : t.pauseLabel}
+              onClick={() => setPaused((v) => !v)}
+              className="cursor-pointer border border-[#c9c3b4] bg-[#fcfbf7]/80 px-2.5 py-1 font-mono text-[11px] text-[#141414] hover:border-[#141414]"
+            >
+              {paused ? "▶" : "❚❚"}
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* 3D Canvas Area */}
-      <div className="relative mt-4 h-[300px] w-full border border-[#c9c3b4] bg-[#f8f6f0]/70 sm:h-[360px]">
+      {/* Frameless 3D ink canvas drawing directly onto the ruled notebook paper */}
+      <div className="relative h-[330px] w-full sm:h-[390px]">
         <div ref={hostRef} className="h-full w-full" />
 
         {(!ready || fallbackMode) && (
@@ -627,40 +637,10 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
             {t.tabs[mode]}
           </div>
         )}
-
-        <span className="pointer-events-none absolute bottom-2 left-3 font-mono text-[10px] uppercase text-[#5c5850]">
-          {t.dragHint}
-        </span>
-
-        {mode === "surface" && (
-          <div className="pointer-events-none absolute right-3 top-3 border border-[#c9c3b4] bg-[#fcfbf7]/92 px-3 py-2 font-mono text-[10px] text-[#141414]">
-            <p className="font-semibold text-[#d9381e]">
-              f({pointX.toFixed(2)}, 0.35) = {fxVal.toFixed(2)}
-            </p>
-            <p className="mt-0.5 text-[#4f4b43]">
-              ∂f/∂x = {dfdx.toFixed(2)} · ∂f/∂y = {dfdy.toFixed(2)}
-            </p>
-          </div>
-        )}
-
-        {mode === "section" && (
-          <div className="pointer-events-none absolute right-3 top-3 border border-[#c9c3b4] bg-[#fcfbf7]/92 px-3 py-2 font-mono text-[10px] text-[#141414]">
-            <p className="font-semibold text-[#d9381e]">y = {sliceH.toFixed(2)}</p>
-            <p className="mt-0.5 text-[#4f4b43]">
-              {Math.abs(sliceH) < 1.6
-                ? locale === "pl"
-                  ? "Przekrój: kwadrat (4 wierzchołki)"
-                  : "Cross-section: Square (4 vertices)"
-                : locale === "pl"
-                  ? "Wierzchołek styczny"
-                  : "Tangent vertex"}
-            </p>
-          </div>
-        )}
       </div>
 
-      {/* Mode-Specific Controls */}
-      <div className="mt-4 flex flex-wrap items-center gap-6 border-t border-[#e0dbce] pt-4">
+      {/* Minimal Mode Controls */}
+      <div className="flex flex-wrap items-center gap-6 border-t border-[#c9c3b4]/80 pt-4">
         {mode === "surface" && (
           <>
             <div className="min-w-[180px] flex-1">

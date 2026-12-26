@@ -58,52 +58,63 @@ export function buildNacaWingGeometry(options?: {
   geometry.translate(0, 0, -span / 2);
   geometry.computeVertexNormals();
 
-  // Compute chordwise (0..1) and suction/pressure side attributes for Cp shader
+  // Compute chordwise (0..1), spanwise (0..1 from centerline), and side attributes for Cp shader
   const pos = geometry.getAttribute("position");
   const count = pos.count;
   const aChord = new Float32Array(count);
   const aSide = new Float32Array(count);
+  const aSpanNorm = new Float32Array(count);
   const norm = geometry.getAttribute("normal");
+  const halfSpan = Math.max(span * 0.5, 1e-4);
 
   for (let i = 0; i < count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
+    const z = pos.getZ(i);
     const ny = norm ? norm.getY(i) : 0;
     const chordFrac = THREE.MathUtils.clamp(x / chord + 0.25, 0, 1);
     aChord[i] = chordFrac;
+    aSpanNorm[i] = THREE.MathUtils.clamp(Math.abs(z) / halfSpan, 0, 1);
     // Inverted wing: underside (y < 0 / ny < 0) is the low-pressure suction surface
     aSide[i] = ny < -0.05 || (Math.abs(ny) <= 0.05 && y < 0) ? 1.0 : -1.0;
   }
 
   geometry.setAttribute("aChord", new THREE.BufferAttribute(aChord, 1));
   geometry.setAttribute("aSide", new THREE.BufferAttribute(aSide, 1));
+  geometry.setAttribute("aSpanNorm", new THREE.BufferAttribute(aSpanNorm, 1));
 
   return { geometry, chordLength: chord, span };
 }
 
 /**
- * GLSL ShaderMaterial approximating pressure coefficient Cp distribution on an
- * inverted NACA 4412 airfoil. Strongly highlights suction peak under the LE at
- * 10° AoA and shows wake pressure collapse past stall (~15°–20°).
+ * Next-gen F1 / Modern Aero spectral Cp ShaderMaterial for an inverted NACA 4412 wing.
+ * Continuous analytical pressure field Cp ∈ [-3.2, +1.0] wrapping smoothly around the
+ * stagnation nose, with 3D elliptic wingtip relief, fwidth() antialiased iso-Cp contours,
+ * and animated boundary-layer surface LIC streaks that detach past stall (~14°–20°).
  */
-export function createPressureShaderMaterial(): THREE.ShaderMaterial {
+export function createPressureShaderMaterial(chordLength = 2.65): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uAoa: { value: 10.0 },
       uVelocity: { value: 30.0 },
       uTime: { value: 0.0 },
+      uChord: { value: chordLength },
     },
     vertexShader: /* glsl */ `
       attribute float aChord;
-      attribute float aSide;
+      attribute float aSpanNorm;
       varying float vChord;
-      varying float vSide;
+      varying float vSpanNorm;
+      varying vec3 vLocalPos;
+      varying vec3 vLocalNorm;
       varying vec3 vNormalView;
       varying vec3 vViewPos;
 
       void main() {
         vChord = aChord;
-        vSide = aSide;
+        vSpanNorm = aSpanNorm;
+        vLocalPos = position;
+        vLocalNorm = normalize(normal);
         vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
         vViewPos = -mvPosition.xyz;
         vNormalView = normalize(normalMatrix * normal);
@@ -114,61 +125,143 @@ export function createPressureShaderMaterial(): THREE.ShaderMaterial {
       uniform float uAoa;
       uniform float uVelocity;
       uniform float uTime;
+      uniform float uChord;
       varying float vChord;
-      varying float vSide;
+      varying float vSpanNorm;
+      varying vec3 vLocalPos;
+      varying vec3 vLocalNorm;
       varying vec3 vNormalView;
       varying vec3 vViewPos;
 
-      vec3 cpColormap(float t) {
-        // 0.0 = deep high pressure blue, 0.35 = cyan, 0.65 = warm orange, 1.0 = peak suction amber/white
-        vec3 c0 = vec3(0.06, 0.22, 0.72);
-        vec3 c1 = vec3(0.14, 0.68, 0.88);
-        vec3 c2 = vec3(0.24, 0.27, 0.32);
-        vec3 c3 = vec3(1.00, 0.30, 0.00);
-        vec3 c4 = vec3(0.99, 0.82, 0.12);
-        if (t < 0.25) return mix(c0, c1, t / 0.25);
-        if (t < 0.50) return mix(c1, c2, (t - 0.25) / 0.25);
-        if (t < 0.80) return mix(c2, c3, (t - 0.50) / 0.30);
-        return mix(c3, c4, (t - 0.80) / 0.20);
+      // 6-stop F1 / Modern Aero Spectral LUT:
+      // t = 0.0 (Cp +1.0 stagnation) -> Navy -> Cobalt -> Ice Cyan (0.0) -> Aero Amber -> Flame Orange -> White-Gold (Cp -3.2 peak suction)
+      vec3 f1AeroLut(float t) {
+        vec3 c0 = vec3(0.031, 0.110, 0.439); // #081c70 deep stagnation navy
+        vec3 c1 = vec3(0.063, 0.341, 0.820); // #1057d1 cobalt blue
+        vec3 c2 = vec3(0.102, 0.741, 0.878); // #1abde0 ice cyan (neutral Cp ≈ 0)
+        vec3 c3 = vec3(0.961, 0.561, 0.078); // #f58f14 aero gold/amber
+        vec3 c4 = vec3(1.000, 0.271, 0.020); // #ff4505 flame orange
+        vec3 c5 = vec3(1.000, 0.949, 0.678); // #fff2ad incandescent white-gold
+
+        if (t < 0.20) return mix(c0, c1, t / 0.20);
+        if (t < 0.42) return mix(c1, c2, (t - 0.20) / 0.22);
+        if (t < 0.64) return mix(c2, c3, (t - 0.42) / 0.22);
+        if (t < 0.84) return mix(c3, c4, (t - 0.64) / 0.20);
+        return mix(c4, c5, (t - 0.84) / 0.16);
       }
 
       void main() {
-        float aoaNorm = clamp(uAoa / 12.0, 0.0, 1.25);
-        float stall = smoothstep(13.5, 20.0, uAoa);
-        float velBoost = mix(0.85, 1.08, clamp((uVelocity - 30.0) / 30.0, 0.0, 1.0));
+        float aoaClamped = clamp(uAoa, 0.0, 20.0);
+        float aoaLift = aoaClamped / 12.0;
+        float stall = smoothstep(13.2, 19.5, aoaClamped);
+        float velScale = mix(0.88, 1.09, clamp((uVelocity - 30.0) / 30.0, 0.0, 1.0));
 
-        // Suction peak near leading edge on underside (vSide > 0)
-        float lePeak = exp(-pow((vChord - 0.09) / 0.22, 2.0));
-        float midCamber = exp(-pow((vChord - 0.42) / 0.32, 2.0));
+        // Continuous surface side blending (+1 = inverted underside suction, -1 = upper pressure)
+        float sideBlend = clamp(
+          -vLocalNorm.y * 1.4 - (vLocalPos.y / max(0.08 * uChord, 0.01)) * 0.3,
+          -1.0,
+          1.0
+        );
 
-        float cpIntensity = 0.44;
-        if (vSide > 0.0) {
-          float attachedSuction = (0.36 * lePeak + 0.24 * midCamber) * (0.45 + 0.78 * aoaNorm) * velBoost;
-          // Post-stall pressure flattens & oscillates across trailing edge
-          float wakeNoise = 0.08 * sin(vChord * 22.0 - uTime * 8.0) * stall;
-          float stalledSuction = mix(attachedSuction, 0.18 + 0.14 * lePeak + wakeNoise, stall * 0.78);
-          cpIntensity = clamp(0.46 + stalledSuction, 0.0, 1.0);
-        } else {
-          // Upper pressure surface
-          float pressureLoad = (0.28 * lePeak + 0.18 * (1.0 - vChord)) * (0.35 + 0.65 * aoaNorm);
-          cpIntensity = clamp(0.42 - pressureLoad + 0.08 * stall, 0.02, 0.65);
-        }
+        // 3D elliptic wingtip pressure relief (curves iso-contours realistically at tips)
+        float tipLoading = 1.0 - 0.34 * smoothstep(0.66, 1.0, vSpanNorm);
 
-        vec3 baseColor = cpColormap(cpIntensity);
+        // Stagnation point wraps smoothly onto the upper nose as AoA increases
+        float stagX = 0.012 + 0.032 * clamp(aoaClamped / 20.0, 0.0, 1.0);
+        float stagYOffset = 0.45 * clamp(aoaClamped / 12.0, 0.18, 1.0);
+        float stagD2 = pow((vChord - stagX) * 4.2, 2.0) + pow(sideBlend + stagYOffset, 2.0);
+        float cpStag = 1.02 * exp(-stagD2 * 2.6);
 
-        // Subtle iso-pressure contour lines every ~0.10
-        float contour = abs(fract(cpIntensity * 10.0) - 0.5);
-        float contourLine = 1.0 - smoothstep(0.0, 0.055, contour);
-        baseColor = mix(baseColor, vec3(0.05, 0.06, 0.08), contourLine * 0.32);
+        // Leading-edge suction spike & NACA 4412 mid-camber roof on underside
+        float suctionMask = smoothstep(-0.22, 0.52, sideBlend);
+        float leSpike = exp(-pow((vChord - 0.065) / 0.135, 2.0));
+        float camberRoof = exp(-pow((vChord - 0.38) / 0.31, 2.0));
+        float trailingRecovery = smoothstep(1.0, 0.68, vChord);
 
-        // Crisp engineering rim & diffuse shading
+        float attachedSuction =
+          (2.15 * leSpike + 1.08 * camberRoof) *
+          (0.48 + 0.85 * aoaLift) *
+          velScale *
+          tipLoading *
+          mix(0.45, 1.0, trailingRecovery);
+
+        // Separation point moves upstream from TE (0.96) toward 0.30 at deep stall
+        float xSep = mix(0.96, 0.30, stall);
+        float sepMask = smoothstep(xSep - 0.08, xSep + 0.14, vChord) * stall;
+        float eddyWave =
+          0.16 * sin(vChord * 19.0 - uTime * 7.5 + vSpanNorm * 6.0) +
+          0.09 * cos(vChord * 31.0 - uTime * 11.0 - vLocalPos.z * 8.0);
+
+        float stalledCp = -0.58 + eddyWave * stall;
+        float suctionCp = mix(-attachedSuction, stalledCp, sepMask * 0.88);
+        // Overall suction peak also collapses slightly past stall
+        suctionCp *= mix(1.0, 0.64, stall * smoothstep(0.10, 0.45, vChord));
+
+        // Mild positive pressure loading on upper surface
+        float pressureMask = smoothstep(0.20, -0.55, sideBlend);
+        float pressureCp =
+          (0.12 + 0.42 * (1.0 - vChord) * (0.45 + 0.65 * clamp(aoaClamped / 14.0, 0.0, 1.0))) *
+          tipLoading -
+          0.14 * smoothstep(0.75, 1.0, vChord);
+
+        // Combine stagnation lobe, suction underside, and upper pressure continuously
+        float cp = cpStag + suctionMask * suctionCp + pressureMask * pressureCp;
+        // Blend smoothly near trailing edge to avoid sharp upper/lower discontinuity
+        cp = mix(cp, -0.05 + 0.12 * tipLoading + eddyWave * 0.45 * sepMask, smoothstep(0.90, 1.0, vChord));
+        // Slight wingtip core roll-up relief
+        cp *= mix(1.0, 0.86, smoothstep(0.92, 1.0, vSpanNorm) * (1.0 - smoothstep(0.0, 0.15, cp)));
+        cp = clamp(cp, -3.2, 1.0);
+
+        // Map Cp ∈ [-3.2, +1.0] -> LUT coordinate t ∈ [0, 1]
+        float t = clamp((1.0 - cp) / 4.2, 0.0, 1.0);
+        vec3 baseColor = f1AeroLut(t);
+
+        // Endcap attenuation mask (no contour striping on flat vertical wingtip faces)
+        float isEndcap = smoothstep(0.76, 0.90, abs(vLocalNorm.z));
+        float skinMask = 1.0 - isEndcap;
+
+        // Crisp screen-space antialiased fwidth() iso-Cp contour lines every ΔCp = 0.28
+        float contourStep = cp / 0.28;
+        float distToIso = abs(fract(contourStep - 0.5) - 0.5);
+        float fw = max(fwidth(contourStep), 0.004);
+        float isoLine = 1.0 - smoothstep(fw * 0.35, fw * 1.45, distToIso);
+        // Stronger major contours every 2 lines (ΔCp = 0.56)
+        float majorStep = cp / 0.56;
+        float majorDist = abs(fract(majorStep - 0.5) - 0.5);
+        float majorFw = max(fwidth(majorStep), 0.004);
+        float majorLine = 1.0 - smoothstep(majorFw * 0.45, majorFw * 1.85, majorDist);
+        baseColor = mix(baseColor, vec3(0.03, 0.04, 0.07), (isoLine * 0.24 + majorLine * 0.30) * skinMask);
+
+        // Subtle animated boundary-layer surface LIC streaks (detach into eddies aft of xSep)
+        float flowSpeed = mix(3.4, 6.2, clamp((uVelocity - 30.0) / 30.0, 0.0, 1.0));
+        float attachedStreak = sin(vLocalPos.z * 52.0 + sin(vChord * 9.0) * 1.5);
+        float streakPulse = 0.5 + 0.5 * sin(vChord * 22.0 - uTime * flowSpeed + vLocalPos.z * 9.0);
+        float attachedLic = smoothstep(0.55, 0.96, attachedStreak) * streakPulse;
+
+        float eddyLic =
+          smoothstep(0.35, 0.9, sin(vChord * 28.0 - uTime * 4.8 + sin(vLocalPos.z * 20.0) * 2.2)) *
+          (0.65 + 0.35 * sin(vLocalPos.z * 34.0 + uTime * 5.2));
+        float licStrength = mix(attachedLic, eddyLic, sepMask) * skinMask;
+        float licAlpha = mix(0.08, 0.20, sepMask) * (0.45 + 0.55 * suctionMask);
+        baseColor += vec3(0.95, 0.97, 1.0) * licStrength * licAlpha;
+
+        // Highlight separation line faintly when stalling
+        float sepLine = exp(-pow((vChord - xSep) / 0.028, 2.0)) * stall * suctionMask * skinMask;
+        baseColor = mix(baseColor, vec3(1.0, 0.92, 0.45), sepLine * 0.55);
+
+        // Studio diffuse + specular sheen + crisp Fresnel rim
         vec3 N = normalize(vNormalView);
         vec3 V = normalize(vViewPos);
-        vec3 L = normalize(vec3(0.4, 0.8, 0.6));
-        float diff = 0.72 + 0.28 * max(dot(N, L), 0.0);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+        vec3 L = normalize(vec3(0.42, 0.78, 0.58));
+        vec3 H = normalize(L + V);
 
-        vec3 finalColor = baseColor * diff + vec3(1.0, 0.55, 0.25) * fresnel * 0.28;
+        float diff = 0.68 + 0.32 * max(dot(N, L), 0.0);
+        float spec = pow(max(dot(N, H), 0.0), 36.0) * 0.24;
+        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.8);
+
+        vec3 rimColor = mix(vec3(0.42, 0.72, 1.0), vec3(1.0, 0.52, 0.18), smoothstep(0.45, 0.92, t));
+        vec3 finalColor = baseColor * diff + vec3(spec) + rimColor * fresnel * 0.28;
+
         gl_FragColor = vec4(finalColor, 1.0);
       }
     `,

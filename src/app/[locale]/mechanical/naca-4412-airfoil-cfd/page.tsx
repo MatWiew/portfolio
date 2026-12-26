@@ -55,10 +55,10 @@ export default async function AirfoilCfdPage({
           </Link>
         </div>
 
-        {/* Hero */}
-        <header className="animate-rise border-2 border-white/30 bg-[#111317] p-6 sm:p-8 lg:p-10">
-          <p className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-            {"// "}{a.eyebrow}
+        {/* Frameless Hero directly on CAD grid */}
+        <header className="animate-rise pb-6">
+          <p className="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+            {a.eyebrow}
           </p>
           <h1
             className="mt-2 text-4xl font-black tracking-tight uppercase text-[#e8e8e6] sm:text-5xl lg:text-6xl"
@@ -70,8 +70,8 @@ export default async function AirfoilCfdPage({
             {a.subtitle}
           </p>
 
-          {/* Interactive 3D Virtual Wind Tunnel */}
-          <div className="mt-8">
+          {/* Frameless Interactive 3D Virtual Wind Tunnel */}
+          <div className="mt-6">
             <WindTunnel3D locale={locale} />
           </div>
         </header>
@@ -79,8 +79,8 @@ export default async function AirfoilCfdPage({
         {/* Objective & Setup Spec */}
         <section className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="border border-white/20 bg-[#111317] p-6 sm:p-8 lg:col-span-5">
-            <h2 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-              {"// "}{a.goalTitle}
+            <h2 className="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+              {a.goalTitle}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-[#c6cad0] sm:text-base">
               {a.goalBody}
@@ -91,8 +91,8 @@ export default async function AirfoilCfdPage({
           </div>
 
           <div className="border border-white/20 bg-[#111317] p-6 sm:p-8 lg:col-span-7">
-            <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-              {"// "}{a.setupTitle}
+            <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+              {a.setupTitle}
             </h2>
             <dl className="divide-y divide-white/10 text-xs sm:text-sm">
               {solverSpecs.map((spec) => (
@@ -114,8 +114,8 @@ export default async function AirfoilCfdPage({
 
         {/* Results Table */}
         <section className="mt-10 border border-white/20 bg-[#111317] p-6 sm:p-8">
-          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-            {"// "}{a.resultsTitle}
+          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+            {a.resultsTitle}
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] border-collapse font-mono text-xs">
@@ -176,8 +176,8 @@ export default async function AirfoilCfdPage({
         {/* Interactive Charts & Convergence */}
         <section className="mt-10 space-y-4">
           <div className="flex flex-col gap-1">
-            <h2 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-              {"// "}{a.chartsTitle} &amp; {a.convergenceTitle}
+            <h2 className="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+              {a.chartsTitle} &amp; {a.convergenceTitle}
             </h2>
             <p className="text-xs text-[#9ea4ac]">{a.convergenceNote}</p>
           </div>
@@ -186,8 +186,8 @@ export default async function AirfoilCfdPage({
 
         {/* Key Findings */}
         <section className="mt-10">
-          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-            {"// "}{a.findingsTitle}
+          <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+            {a.findingsTitle}
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {keyFindings.map((finding) => (
@@ -216,8 +216,8 @@ export default async function AirfoilCfdPage({
         {/* Flow Videos */}
         <section className="mt-10 space-y-4">
           <div>
-            <h2 className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-[#ff4d00]">
-              {"// "}{a.videosTitle}
+            <h2 className="font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
+              {a.videosTitle}
             </h2>
             <p className="mt-1 text-xs text-[#9ea4ac]">{a.videosNote}</p>
           </div>

@@ -3,13 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { certificates } from "@/content/certificates";
 import { itProjects, alsoBuiltNote } from "@/content/itProjects";
 import { skillGroups } from "@/content/skills";
 import type { ItCategory, Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
 import { MicToPcDiagram } from "./MicToPcDiagram";
-import { SystemFlowGraph3D } from "./three/SystemFlowGraph3D";
+import { ExplodedDevModule3D } from "./three/ExplodedDevModule3D";
 
 type FilterValue = "all" | ItCategory;
 
@@ -45,7 +44,7 @@ export function ItExplorer({ locale }: { locale: Locale }) {
     if (e.pointerType === "mouse") {
       const nx = (px / Math.max(rect.width, 1)) * 2 - 1;
       const ny = (py / Math.max(rect.height, 1)) * 2 - 1;
-      el.style.transform = `perspective(900px) rotateX(${(-ny * 3.5).toFixed(2)}deg) rotateY(${(nx * 3.5).toFixed(2)}deg) translate(-2px, -2px)`;
+      el.style.transform = `perspective(900px) rotateX(${(-ny * 3).toFixed(2)}deg) rotateY(${(nx * 3).toFixed(2)}deg) translate(-2px, -2px)`;
     }
   }
 
@@ -54,55 +53,90 @@ export function ItExplorer({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="space-y-8">
-      {/* Interactive 3D System Architecture Flow Graph */}
-      <SystemFlowGraph3D
-        locale={locale}
-        activeProject={activeProject}
-        onSelectProject={(slug) => setActiveSlug(slug)}
-      />
-
-      {/* Terminal / filter command bar */}
-      <div className="retro-window overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0e0e0e] bg-[#0e0e0e] px-3 py-1.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase text-[#f4f1e8]">
-          <span>{t.osLabel}</span>
-          <span className="inline-flex items-center gap-2">
-            <span className="inline-block h-2 w-2 bg-[#0033ff]" aria-hidden="true" />
-            {t.osStatus} · {filtered.length} {t.projectCount}
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="font-bold text-[#0033ff]">&gt; {t.filterLabel}</span>
-            {filterOptions.map((opt) => {
-              const active = filter === opt.id;
+    <div className="space-y-12">
+      {/* Split Hero Showcase: Clean Project Selector + Frameless Exploded Engineering Dev-Module */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+        <div className="space-y-5 lg:col-span-5">
+          <ul className="divide-y divide-[#0e0e0e]/18 border-y border-[#0e0e0e]/25">
+            {itProjects.map((project, idx) => {
+              const selected = activeSlug === project.slug;
               return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setFilter(opt.id)}
-                  className="retro-btn cursor-pointer px-3 py-1 font-mono text-xs font-semibold uppercase"
-                  style={{
-                    backgroundColor: active ? "#0033ff" : "#f4f1e8",
-                    color: active ? "#ffffff" : "#0e0e0e",
-                  }}
-                >
-                  [{opt.label}]
-                </button>
+                <li key={project.slug}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onMouseEnter={() => setActiveSlug(project.slug)}
+                    onFocus={() => setActiveSlug(project.slug)}
+                    onClick={() => setActiveSlug(project.slug)}
+                    className="group flex w-full cursor-pointer items-center justify-between gap-3 py-3.5 text-left transition-colors"
+                  >
+                    <div className="flex items-baseline gap-3">
+                      <span
+                        className="font-mono text-[11px] font-bold"
+                        style={{ color: selected ? "#0033ff" : "#706d64" }}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span
+                        className="text-lg font-black tracking-tight transition-transform duration-150 group-hover:translate-x-1 sm:text-xl"
+                        style={{
+                          fontFamily: "var(--font-archivo), sans-serif",
+                          color: selected ? "#0033ff" : "#0e0e0e",
+                        }}
+                      >
+                        {project.title[locale]}
+                      </span>
+                    </div>
+                    <span className="shrink-0 font-mono text-[10px] uppercase text-[#4b4942]">
+                      {project.year}
+                    </span>
+                  </button>
+                </li>
               );
             })}
+          </ul>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href={`/${locale}/it/${activeProject.slug}`}
+              className="retro-btn inline-flex items-center gap-2 bg-[#0e0e0e] px-4 py-2 font-mono text-xs font-bold uppercase text-[#f4f1e8]"
+            >
+              {t.openWindow} →
+            </Link>
+
+            {/* Clean inline filter pills (terminal box removed) */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {filterOptions.map((opt) => {
+                const active = filter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(opt.id)}
+                    className="cursor-pointer border px-2.5 py-1 font-mono text-[11px] font-semibold uppercase transition-colors"
+                    style={{
+                      borderColor: active ? "#0033ff" : "rgba(14,14,14,0.28)",
+                      backgroundColor: active ? "#0033ff" : "transparent",
+                      color: active ? "#ffffff" : "#0e0e0e",
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <span className="font-mono text-[11px] text-[#4b4942]">
-            DIR: /users/mateusz/projects/{filter}
-          </span>
+        </div>
+
+        <div className="lg:col-span-7">
+          <ExplodedDevModule3D locale={locale} activeProject={activeProject} />
         </div>
       </div>
 
-      {/* Project OS windows grid with 3D spatial tilt + Bayer dither sheen */}
+      {/* Clean Architectural Project Grid (fake OS chrome removed) */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        {filtered.map((project, idx) => {
+        {filtered.map((project) => {
           const isSelected = activeSlug === project.slug;
           return (
             <Link
@@ -112,40 +146,18 @@ export function ItExplorer({ locale }: { locale: Locale }) {
               onFocus={() => setActiveSlug(project.slug)}
               onPointerMove={handleCardPointerMove}
               onPointerLeave={handleCardPointerLeave}
-              className="retro-window retro-card-hover group relative flex flex-col overflow-hidden will-change-transform"
+              className="retro-card-hover group relative flex flex-col overflow-hidden border border-[#0e0e0e]/25 bg-[#f4f1e8] will-change-transform transition-[transform,border-color,box-shadow] duration-200"
               style={{
-                borderColor: isSelected ? "#0033ff" : "#0e0e0e",
+                borderColor: isSelected ? "#0033ff" : "rgba(14,14,14,0.25)",
               }}
             >
-              {/* Cursor-tracked Bayer dither overlay sheen */}
               <span
                 aria-hidden="true"
                 className="it-card-dither-sheen pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
               />
 
-              {/* Window Chrome */}
-              <div
-                className="retro-stripe-bar relative z-10 flex items-center justify-between border-b-2 border-[#0e0e0e] px-3 py-2 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-[#f4f1e8] transition-colors"
-                style={{
-                  backgroundColor: isSelected ? "#0033ff" : "#0e0e0e",
-                }}
-              >
-                <span className="pr-2" style={{ backgroundColor: isSelected ? "#0033ff" : "#0e0e0e" }}>
-                  0{idx + 1}_{project.slug.toUpperCase()}.APP
-                </span>
-                <span
-                  className="flex items-center gap-1.5 pl-2"
-                  style={{ backgroundColor: isSelected ? "#0033ff" : "#0e0e0e" }}
-                  aria-hidden="true"
-                >
-                  <span className="text-[10px] text-[#e6e2d6]">{project.year}</span>
-                  <span className="inline-block h-3 w-3 border border-[#f4f1e8]" />
-                  <span className="inline-block h-3 w-3 border border-[#f4f1e8] bg-[#f4f1e8]" />
-                </span>
-              </div>
-
-              {/* Media preview */}
-              <div className="relative z-10 aspect-[16/10] w-full overflow-hidden border-b-2 border-[#0e0e0e] bg-[#0e0e0e]">
+              {/* Clean Media Preview */}
+              <div className="relative z-10 aspect-[16/10] w-full overflow-hidden border-b border-[#0e0e0e]/15 bg-[#0e0e0e]">
                 {project.media.type === "image" && (
                   <Image
                     src={project.media.src}
@@ -162,23 +174,20 @@ export function ItExplorer({ locale }: { locale: Locale }) {
 
                 {project.media.type === "placeholder" && (
                   <div className="flex h-full w-full flex-col justify-between bg-[#0e0e0e] p-5 font-mono text-[#f4f1e8]">
-                    <div className="flex items-center justify-between text-[10px] tracking-[0.1em] uppercase text-[#93b4ff]">
-                      <span>HTTP // {project.media.domain}</span>
-                      <span>[PT]</span>
-                    </div>
-                    <div className="my-auto space-y-2 border-2 border-[#0033ff] bg-[#0033ff]/15 p-4">
-                      <p className="text-xs font-bold tracking-[0.06em] text-white">
+                    <span className="text-[10px] tracking-[0.1em] uppercase text-[#93b4ff]">
+                      {project.media.domain}
+                    </span>
+                    <div className="my-auto border border-[#0033ff] bg-[#0033ff]/15 p-4">
+                      <p className="text-sm font-bold text-white">
                         {project.title[locale]}
                       </p>
-                      <p className="text-[10px] leading-relaxed text-[#d7e1ff]">
+                      <p className="mt-1 text-xs text-[#d7e1ff]">
                         {project.media.label[locale]}
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#bdb8aa]">
-                      {project.media.meta.map((line) => (
-                        <span key={line}>{line}</span>
-                      ))}
-                    </div>
+                    <span className="text-[10px] text-[#bdb8aa]">
+                      {project.year}
+                    </span>
                   </div>
                 )}
               </div>
@@ -186,35 +195,29 @@ export function ItExplorer({ locale }: { locale: Locale }) {
               {/* Body */}
               <div className="relative z-10 flex flex-1 flex-col justify-between gap-4 p-5">
                 <div>
-                  <h2
-                    className="text-2xl font-black tracking-tight text-[#0e0e0e]"
-                    style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-                  >
-                    {project.title[locale]}
-                  </h2>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h2
+                      className="text-2xl font-black tracking-tight text-[#0e0e0e]"
+                      style={{ fontFamily: "var(--font-archivo), sans-serif" }}
+                    >
+                      {project.title[locale]}
+                    </h2>
+                    <span className="shrink-0 font-mono text-[11px] text-[#4b4942]">
+                      {project.year}
+                    </span>
+                  </div>
                   <p className="mt-2 text-sm leading-relaxed text-[#383630]">
                     {project.summary[locale]}
                   </p>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="border border-[#0e0e0e] bg-[#e6e2d6] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#0e0e0e]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between border-t border-[#0e0e0e]/20 pt-3 font-mono text-xs font-bold uppercase text-[#0033ff]">
-                    <span>{t.openWindow}</span>
-                    <span className="transition-transform duration-150 group-hover:translate-x-1">
-                      →
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-3 border-t border-[#0e0e0e]/12 pt-3">
+                  <p className="truncate font-mono text-[10px] uppercase text-[#4b4942]">
+                    {project.tags.slice(0, 4).join(" · ")}
+                  </p>
+                  <span className="shrink-0 font-mono text-xs font-bold uppercase text-[#0033ff] transition-transform duration-150 group-hover:translate-x-1">
+                    →
+                  </span>
                 </div>
               </div>
             </Link>
@@ -222,69 +225,31 @@ export function ItExplorer({ locale }: { locale: Locale }) {
         })}
       </div>
 
-      {/* Small "Also" mention */}
-      <p className="border-l-4 border-[#0e0e0e] bg-[#f4f1e8] px-4 py-3 font-mono text-xs text-[#2c2b27]">
+      {/* Subtle additional note */}
+      <p className="border-l-2 border-[#0e0e0e]/40 pl-4 font-mono text-xs text-[#383630]">
         {alsoBuiltNote[locale]}
       </p>
 
-      {/* SYSTEM_INFO.SYS — CV Skills Only */}
-      <section aria-label={t.systemInfoTitle} className="retro-window overflow-hidden">
-        <div className="retro-stripe-bar flex items-center justify-between border-b-2 border-[#0e0e0e] bg-[#0e0e0e] px-3 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#f4f1e8]">
-          <span className="bg-[#0e0e0e] pr-2">{t.systemInfoTitle}</span>
-          <span className="bg-[#0e0e0e] pl-2 text-[#93b4ff]">CV VERIFIED</span>
-        </div>
-
-        <div className="grid grid-cols-1 divide-y-2 divide-[#0e0e0e] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
-          {skillGroups.map((group, idx) => (
-            <div
-              key={group.id}
-              className={`p-5 ${idx > 0 ? "lg:border-l-2 lg:border-[#0e0e0e]" : ""} ${idx % 2 === 1 ? "sm:border-l-2 sm:border-[#0e0e0e]" : ""} ${idx >= 2 ? "sm:border-t-2 sm:border-[#0e0e0e] lg:border-t-0" : ""}`}
-            >
-              <h3 className="mb-3 font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[#0033ff]">
+      {/* Clean Technical Stack (SYSTEM_INFO.SYS & duplicated CERTYFIKATY_IT.SYS removed) */}
+      <section aria-label={t.systemInfoTitle} className="border-t border-[#0e0e0e]/25 pt-8">
+        <h2
+          className="mb-6 text-2xl font-black tracking-tight uppercase text-[#0e0e0e]"
+          style={{ fontFamily: "var(--font-archivo), sans-serif" }}
+        >
+          {t.systemInfoTitle}
+        </h2>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {skillGroups.map((group) => (
+            <div key={group.id}>
+              <h3 className="mb-2.5 font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[#0033ff]">
                 {group.label[locale]}
               </h3>
-              <ul className="space-y-1.5 font-mono text-xs text-[#0e0e0e]">
+              <ul className="space-y-1.5 font-mono text-xs text-[#22211e]">
                 {group.items.map((item) => (
-                  <li key={item} className="flex items-center gap-2">
-                    <span className="inline-block h-1.5 w-1.5 shrink-0 bg-[#0e0e0e]" />
-                    <span>{item}</span>
-                  </li>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
-          ))}
-        </div>
-      </section>
-      {/* CERTYFIKATY_IT.SYS — Relocated Verified Credentials */}
-      <section aria-label={t.certificatesTitle} className="retro-window overflow-hidden">
-        <div className="retro-stripe-bar flex items-center justify-between border-b-2 border-[#0e0e0e] bg-[#0e0e0e] px-3 py-2 font-mono text-[11px] font-semibold tracking-[0.08em] uppercase text-[#f4f1e8]">
-          <span className="bg-[#0e0e0e] pr-2">{t.certificatesTitle}</span>
-          <span className="bg-[#0e0e0e] pl-2 text-[#93b4ff]">VERIFIED</span>
-        </div>
-
-        <div className="grid grid-cols-1 divide-y-2 divide-[#0e0e0e] md:grid-cols-2 md:divide-x-2 md:divide-y-0">
-          {certificates.map((cert) => (
-            <article key={cert.id} className="p-5">
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px] font-bold tracking-[0.1em] uppercase">
-                <span className="text-[#0033ff]">{cert.type[locale]}</span>
-                <span className="border border-[#0e0e0e] bg-[#e6e2d6] px-2 py-0.5 text-[#0e0e0e]">
-                  {cert.code ?? cert.date}
-                </span>
-              </div>
-              <h3
-                className="mt-2.5 text-xl font-black tracking-tight text-[#0e0e0e]"
-                style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-              >
-                {cert.title[locale]}
-              </h3>
-              <p className="mt-1 font-mono text-xs text-[#4b4942]">
-                {cert.issuer}
-                {cert.date ? ` · ${cert.date}` : ""}
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-[#383630]">
-                {cert.details[locale]}
-              </p>
-            </article>
           ))}
         </div>
       </section>

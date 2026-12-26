@@ -62,23 +62,15 @@ export function Timeline({ locale }: { locale: Locale }) {
   return (
     <section
       id="timeline"
-      className="border-t-2 border-[#ededed] pt-12 pb-16"
+      className="border-t border-white/20 pt-12 pb-12"
     >
       <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.14em] uppercase text-[#9a9a9a]">
-            {"// CV"}
-          </p>
-          <h2
-            className="mt-1 text-3xl font-black tracking-tight uppercase sm:text-4xl"
-            style={{ fontFamily: "var(--font-archivo), sans-serif" }}
-          >
-            {dict.hub.timelineTitle}
-          </h2>
-        </div>
-        <p className="max-w-md text-sm text-[#9a9a9a]">
-          {dict.hub.timelineSubtitle}
-        </p>
+        <h2
+          className="text-3xl font-black tracking-tight uppercase sm:text-4xl"
+          style={{ fontFamily: "var(--font-archivo), sans-serif" }}
+        >
+          {dict.hub.timelineTitle}
+        </h2>
       </div>
 
       <ol className="divide-y divide-[#ededed]/20 border-y border-[#ededed]/25">

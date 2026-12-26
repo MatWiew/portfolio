@@ -19,18 +19,18 @@ export const pl = {
   hub: {
     role: "Inżynieria oprogramowania i mechaniczna",
     intro:
-      "Student Mechaniki i Budowy Maszyn na AGH (studia anglojęzyczne B.Eng.), certyfikowany Technik Programista z komercyjnym doświadczeniem webowym (MERN, WordPress/WooCommerce) oraz międzynarodowym stażem w Portugalii.",
-    status: "Otwarty na staże i role juniorskie · Kraków (hybrydowo / zdalnie)",
+      "Student Mechaniki i Budowy Maszyn na AGH, certyfikowany Technik Programista oraz web developer.",
+    status: "Otwarty na staże i role juniorskie · Kraków",
     exploreWorlds: "Wybierz obszar",
     stage: {
       modes: {
-        mech: "01 · CFD / CAD",
-        it: "02 · MW-OS 3D",
-        tutor: "03 · MATMA / IT",
+        mech: "Mechanika",
+        it: "IT",
+        tutor: "Korepetycje",
       },
-      dragHint: "Przeciągnij, aby obrócić · Najedź na świat poniżej",
-      wireframeOn: "Siatka: WŁ.",
-      wireframeOff: "Siatka: WYŁ.",
+      dragHint: "Przeciągnij, aby obrócić",
+      wireframeOn: "Siatka",
+      wireframeOff: "PBR",
       pauseLabel: "Wstrzymaj animację 3D",
       playLabel: "Wznów animację 3D",
       fallbackCaption: "Interaktywny artefakt inżynierski 3D",
@@ -38,28 +38,28 @@ export const pl = {
     panels: {
       mechanical: {
         index: "01",
-        tag: "CFD · ANSYS FLUENT · CAD · PLC",
+        tag: "CFD · ANSYS · PLC",
         title: "Mechanika",
-        subtitle: "Projekty inżynierskie, symulacje CFD oraz automatyka przemysłowa.",
-        cta: "Wejdź do sekcji",
+        subtitle: "Symulacje CFD i automatyka przemysłowa.",
+        cta: "Wejdź",
       },
       it: {
         index: "02",
-        tag: "REACT · NODE · PHP · C#",
+        tag: "REACT · PHP · C#",
         title: "IT",
-        subtitle: "Komercyjne platformy webowe, narzędzia WooCommerce i aplikacje desktopowe.",
-        cta: "Otwórz MW-OS",
+        subtitle: "Platformy webowe i narzędzia desktopowe.",
+        cta: "Otwórz",
       },
       tutoring: {
         index: "03",
-        tag: "50+ H · MATMA · IT · ONLINE",
+        tag: "50+ H · 100% ONLINE",
         title: "Korepetycje",
-        subtitle: "Indywidualne lekcje 1:1 online z matematyki, informatyki i pod egzamin Technika Programisty.",
-        cta: "Otwórz zeszyt",
+        subtitle: "Matematyka, informatyka i egzamin Technika Programisty.",
+        cta: "Otwórz",
       },
     },
     timelineTitle: "Doświadczenie i edukacja",
-    timelineSubtitle: "Chronologia oparta na CV: staże, projekty komercyjne, nauczanie i studia.",
+    timelineSubtitle: "Staże, projekty komercyjne, nauczanie i studia.",
     credentials: {
       eyebrow: "KWALIFIKACJE",
       heading: "Certyfikaty i języki",
@@ -81,7 +81,7 @@ export const pl = {
     osStatus: "GOTOWY",
     heading: "Oprogramowanie i Web Engineering",
     intro:
-      "Wybrane wdrożenia komercyjne, międzynarodowy staż w Portugalii oraz sieciowe narzędzie audio — w technologiach MERN, WordPress/PHP i C#.",
+      "Wdrożenia komercyjne, staż międzynarodowy w Portugalii i narzędzia desktopowe.",
     filterLabel: "filtr:",
     filters: {
       all: "wszystkie",
@@ -91,8 +91,8 @@ export const pl = {
     },
     projectCount: "obiektów",
     openWindow: "Otwórz opis",
-    systemInfoTitle: "SYSTEM_INFO.SYS — Stack techniczny",
-    certificatesTitle: "CERTYFIKATY_IT.SYS — Kwalifikacje i certyfikaty",
+    systemInfoTitle: "Stack techniczny",
+    certificatesTitle: "Certyfikaty",
     workstation: {
       title: "MW-OS // ARCHITEKTURA SYSTEMU 3D",
       channelPrefix: "ARCH",
@@ -131,7 +131,7 @@ export const pl = {
     metaTitle: "Analiza CFD 2D odwróconego NACA 4412 — Mateusz Wiewióra",
     metaDescription:
       "Stacjonarna symulacja CFD 2D (ANSYS Fluent 26.1.0, SST k-ω) odwróconego profilu NACA 4412 dla prędkości 30/60 m/s i kątów natarcia 0°/10°/20°.",
-    eyebrow: "CFD-001 // ANSYS FLUENT 26.1.0",
+    eyebrow: "CFD-001 · ANSYS Fluent 26.1.0",
     title: "NACA 4412 (odwrócony)",
     subtitle: "Analiza CFD 2D siły docisku, oporu i oderwania przepływu w funkcji prędkości i kąta natarcia.",
     goalTitle: "Cel badania",
@@ -209,9 +209,9 @@ export const pl = {
       subtitle:
         "Przełączaj trzy modele, z którymi pracuję na zajęciach 1:1: płaszczyznę styczną funkcji wielu zmiennych, przekrój bryły stereometrycznej oraz przejście po drzewie binarnym pod egzamin Technika Programisty.",
       tabs: {
-        surface: "01 · Funkcja f(x,y) i styczna",
-        section: "02 · Przekrój bryły 3D",
-        tree: "03 · Drzewo binarne BFS / DFS",
+        surface: "Funkcja f(x,y)",
+        section: "Przekrój bryły",
+        tree: "Drzewo BFS / DFS",
       },
       pointLabel: "Punkt styczności x₀",
       waveLabel: "Częstość fali k",
