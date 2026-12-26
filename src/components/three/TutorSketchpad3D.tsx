@@ -219,9 +219,9 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
 
     // Shared faint drafting axes
     const axesGeo = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-2.6, 0, 0), new THREE.Vector3(2.6, 0, 0),
-      new THREE.Vector3(0, -1.7, 0), new THREE.Vector3(0, 1.9, 0),
-      new THREE.Vector3(0, 0, -2.6), new THREE.Vector3(0, 0, 2.6),
+      new THREE.Vector3(-2.25, 0, 0), new THREE.Vector3(2.25, 0, 0),
+      new THREE.Vector3(0, -1.35, 0), new THREE.Vector3(0, 1.45, 0),
+      new THREE.Vector3(0, 0, -2.25), new THREE.Vector3(0, 0, 2.25),
     ]);
     root.add(new THREE.LineSegments(axesGeo, pencilMat));
 
@@ -350,6 +350,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       vertexDots.push(dot);
     }
 
+    sectionGroup.scale.setScalar(0.88);
     sectionGroup.visible = false;
     root.add(sectionGroup);
 
@@ -387,6 +388,8 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
     const treeEdgeGeo = new THREE.BufferGeometry();
     treeEdgeGeo.setAttribute("position", new THREE.Float32BufferAttribute(edgeVerts, 3));
     treeGroup.add(new THREE.LineSegments(treeEdgeGeo, inkLineMat));
+    treeGroup.scale.setScalar(0.8);
+    treeGroup.position.y = 0.08;
     treeGroup.visible = false;
     root.add(treeGroup);
 
