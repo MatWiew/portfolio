@@ -38,7 +38,7 @@ export default async function ItPage({
     <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <header className="animate-rise mb-6 border-b border-[#dce3f2]/22 pb-6">
         <h1
-          className="text-4xl font-black tracking-tight uppercase text-[#eef1f8] sm:text-5xl lg:text-6xl"
+          className="text-[clamp(1.85rem,7.2vw,3.75rem)] font-black leading-[0.98] tracking-tight uppercase text-[#eef1f8]"
           style={{ fontFamily: "var(--font-archivo), sans-serif" }}
         >
           {dict.it.heading}
