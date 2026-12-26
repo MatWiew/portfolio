@@ -70,6 +70,9 @@ export async function generateMetadata({
 
   return {
     metadataBase: new URL(SITE_URL),
+    verification: {
+      google: "iRNFyU9UWnWEqBol9x6hfL4fEMilwnGyy_3WcQs2lTc",
+    },
     applicationName: "Mateusz Wiewióra",
     authors: [{ name: "Mateusz Wiewióra", url: `${SITE_URL}/${locale}` }],
     creator: "Mateusz Wiewióra",
