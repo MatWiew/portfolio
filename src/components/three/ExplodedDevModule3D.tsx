@@ -1,17 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import { useEffect, useRef } from "react";
+import type * as THREE from "three";
 import type { Locale } from "@/content/types";
-import { buildHyperCpuAssembly } from "@/lib/cpu3d";
-import {
-  attachOrbitDrag,
-  createStudioEnvironment,
-  detectWebGLSupport,
-  getCappedPixelRatio,
-  prefersReducedMotion,
-  stepCriticallyDamped,
-} from "@/lib/threeUtils";
+import { useSceneRuntime } from "./useSceneRuntime";
+import { ProcessorDiagram } from "./ProcessorDiagram";
 
 interface CalloutSpec {
   top: string;
@@ -70,16 +63,20 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const leftCalloutsRef = useRef<HTMLDivElement>(null);
   const rightCalloutsRef = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const { runtime, ready, setReady, setFailed } = useSceneRuntime(hostRef);
+  const fallbackMode = !runtime;
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    if (prefersReducedMotion() || !detectWebGLSupport()) {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
-      return () => window.clearTimeout(id);
-    }
+    if (!host || !runtime) return;
+    const {
+      THREE,
+      attachOrbitDrag,
+      createStudioEnvironment,
+      getCappedPixelRatio,
+      stepCriticallyDamped,
+      buildHyperCpuAssembly,
+    } = runtime;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -89,7 +86,7 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
         powerPreference: "high-performance",
       });
     } catch {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
+      const id = window.setTimeout(() => setFailed(true), 0);
       return () => window.clearTimeout(id);
     }
 
@@ -312,11 +309,11 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
         host.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [runtime, setFailed, setReady]);
 
   return (
     <section
-      aria-label={locale === "pl" ? "Model 3D architektury procesora" : "3D exploded processor architecture"}
+      aria-label={locale === "pl" ? "Architektura procesora" : "Processor architecture"}
       className="relative mx-auto w-full py-2 sm:py-4"
     >
       {/* Subtle cobalt radially masked technical grid on dark #0a0c12 obsidian background */}
@@ -336,20 +333,24 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
         <div ref={hostRef} className="h-full w-full" />
 
         {(!ready || fallbackMode) && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono text-xs uppercase text-[#949eb3]">
-            MW-X9 · 64-Core Chiplet Processor
-          </div>
+          <ProcessorDiagram
+            label={locale === "pl" ? "Warstwy procesora MW-X9" : "MW-X9 processor layers"}
+            labels={LEFT_CALLOUTS.flatMap((item, index) => [item.label[locale], RIGHT_CALLOUTS[index].label[locale]])}
+          />
         )}
 
         {/* Mobile micro-hint for touch interactions */}
-        <p className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#dce3f2]/20 bg-[#111520]/85 px-2.5 py-1 font-mono text-[10px] uppercase text-[#949eb3] lg:hidden">
-          {locale === "pl" ? "Dotknij aby rozłożyć · Przesuń aby obrócić" : "Tap to explode · Drag to rotate"}
-        </p>
+        {ready && !fallbackMode && (
+          <p className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap border border-[#dce3f2]/20 bg-[#111520]/85 px-2.5 py-1 font-mono text-[10px] uppercase text-[#949eb3] lg:hidden">
+            {locale === "pl" ? "Dotknij aby rozłożyć · Przesuń aby obrócić" : "Tap to explode · Drag to rotate"}
+          </p>
+        )}
 
         {/* Left flanking callouts (fade in smoothly only while exploded) */}
         <div
           ref={leftCalloutsRef}
-          className="pointer-events-none absolute inset-y-0 left-0 hidden w-[24%] opacity-0 will-change-transform lg:block"
+          aria-hidden={!ready || fallbackMode}
+          className={`pointer-events-none absolute inset-y-0 left-0 hidden w-[24%] opacity-0 will-change-transform ${fallbackMode ? "" : "lg:block"}`}
         >
           {LEFT_CALLOUTS.map((item) => (
             <div
@@ -371,7 +372,8 @@ export function ExplodedDevModule3D({ locale }: { locale: Locale }) {
         {/* Right flanking callouts (fade in smoothly only while exploded) */}
         <div
           ref={rightCalloutsRef}
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-[24%] opacity-0 will-change-transform lg:block"
+          aria-hidden={!ready || fallbackMode}
+          className={`pointer-events-none absolute inset-y-0 right-0 hidden w-[24%] opacity-0 will-change-transform ${fallbackMode ? "" : "lg:block"}`}
         >
           {RIGHT_CALLOUTS.map((item) => (
             <div

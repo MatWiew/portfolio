@@ -1,17 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
-import {
-  attachOrbitDrag,
-  detectWebGLSupport,
-  disposeObject3D,
-  getCappedPixelRatio,
-  observeScrollProgress,
-  prefersReducedMotion,
-} from "@/lib/threeUtils";
+import { useSceneRuntime } from "./useSceneRuntime";
+import { sketchSurfaceHeight, TutorSketchpadDiagram } from "./TutorSketchpadDiagram";
 
 type SketchMode = "surface" | "section" | "tree";
 type TraversalKind = "bfs" | "dfs";
@@ -71,7 +65,7 @@ function computeDfsOrder(): number[] {
  * Computes exact intersection polygon between a unit-ish regular octahedron
  * (radius R) and horizontal plane y = h.
  */
-function computeOctahedronSlice(R: number, h: number): THREE.Vector3[] {
+function computeOctahedronSlice(THREE: typeof import("three"), R: number, h: number): THREE.Vector3[] {
   const verts = [
     new THREE.Vector3(0, R, 0),
     new THREE.Vector3(0, -R, 0),
@@ -113,21 +107,29 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
   const [pointX, setPointX] = useState(0.55);
   const [waveK, setWaveK] = useState(1.65);
   const [sliceH, setSliceH] = useState(0.32);
-  const [traversalKind, setTraversalKind] = useState<TraversalKind | null>(null);
+  const [traversal, setTraversal] = useState<{ kind: TraversalKind } | null>(null);
   const [visitedCount, setVisitedCount] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const { runtime, ready, setReady, setFailed } = useSceneRuntime(hostRef);
+  const fallbackMode = !runtime;
 
+  const traversalKind = traversal?.kind;
   const traversalOrder = useMemo(() => {
     if (traversalKind === "bfs") return computeBfsOrder();
     if (traversalKind === "dfs") return computeDfsOrder();
     return [];
   }, [traversalKind]);
+  const showsDiagram = !ready || fallbackMode;
+  const visited = traversalOrder.slice(0, showsDiagram ? traversalOrder.length : visitedCount);
+
+  function runTraversal(kind: TraversalKind) {
+    setVisitedCount(0);
+    setTraversal({ kind });
+  }
 
   // Step through BFS/DFS traversal animation
   useEffect(() => {
-    if (!traversalKind) return;
+    if (!traversal || showsDiagram) return;
     const id = window.setInterval(() => {
       setVisitedCount((prev) => {
         if (prev >= TREE_NODES.length) {
@@ -138,7 +140,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       });
     }, 340);
     return () => window.clearInterval(id);
-  }, [traversalKind]);
+  }, [traversal, showsDiagram]);
 
   // Refs synced to animation loop
   const modeRef = useRef<SketchMode>(mode);
@@ -171,17 +173,20 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
   }, [traversalOrder, visitedCount]);
 
   // Analytical derivatives for display readout
-  const fxVal = 0.65 * Math.sin(waveK * pointX) * Math.cos(waveK * 0.35);
+  const fxVal = sketchSurfaceHeight(waveK, pointX, 0.35);
   const dfdx = 0.65 * waveK * Math.cos(waveK * pointX) * Math.cos(waveK * 0.35);
   const dfdy = -0.65 * waveK * Math.sin(waveK * pointX) * Math.sin(waveK * 0.35);
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    if (prefersReducedMotion() || !detectWebGLSupport()) {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
-      return () => window.clearTimeout(id);
-    }
+    if (!host || !runtime) return;
+    const {
+      THREE,
+      attachOrbitDrag,
+      disposeObject3D,
+      getCappedPixelRatio,
+      observeScrollProgress,
+    } = runtime;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -191,9 +196,10 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
         powerPreference: "high-performance",
       });
     } catch {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
+      const id = window.setTimeout(() => setFailed(true), 0);
       return () => window.clearTimeout(id);
     }
+
 
     const width = Math.max(host.clientWidth, 1);
     const height = Math.max(host.clientHeight, 1);
@@ -478,7 +484,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
           surfWire.geometry = newWire;
         }
 
-        const y0 = 0.65 * Math.sin(k * x0) * Math.cos(k * z0);
+        const y0 = sketchSurfaceHeight(k, x0, z0);
         const dfdxCur = 0.65 * k * Math.cos(k * x0) * Math.cos(k * z0);
         const dfdzCur = -0.65 * k * Math.sin(k * x0) * Math.sin(k * z0);
         const normal = new THREE.Vector3(-dfdxCur, 1, -dfdzCur).normalize();
@@ -496,7 +502,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
         slicePlane.position.y = h;
         if (Math.abs(h - lastSliceH) > 0.002) {
           lastSliceH = h;
-          const pts = computeOctahedronSlice(R, h);
+          const pts = computeOctahedronSlice(THREE, R, h);
           sliceLoopGeo.setFromPoints(pts);
 
           // Fan triangulate convex slice polygon
@@ -568,7 +574,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
         host.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [runtime, setFailed, setReady]);
 
   return (
     <section className="space-y-4">
@@ -615,7 +621,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
                   : "vertex"}
             </span>
           )}
-          {!fallbackMode && (
+          {!showsDiagram && (
             <button
               type="button"
               aria-label={paused ? t.playLabel : t.pauseLabel}
@@ -632,10 +638,16 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
       <div className="relative h-[330px] w-full sm:h-[390px]">
         <div ref={hostRef} className="h-full w-full" />
 
-        {(!ready || fallbackMode) && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6 font-mono text-xs text-[#5c5850]">
-            {t.tabs[mode]}
-          </div>
+        {showsDiagram && (
+          <TutorSketchpadDiagram
+            mode={mode}
+            label={t.tabs[mode]}
+            pointX={pointX}
+            waveK={waveK}
+            sliceH={sliceH}
+            nodes={TREE_NODES}
+            visited={visited}
+          />
         )}
       </div>
 
@@ -702,22 +714,14 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
-                onClick={() => {
-                  setVisitedCount(0);
-                  setTraversalKind(null);
-                  window.setTimeout(() => setTraversalKind("bfs"), 10);
-                }}
+                onClick={() => runTraversal("bfs")}
                 className="cursor-pointer border border-[#141414] bg-[#141414] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#f8f6f0] hover:bg-[#d9381e] hover:border-[#d9381e]"
               >
                 {t.runBfs}
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setVisitedCount(0);
-                  setTraversalKind(null);
-                  window.setTimeout(() => setTraversalKind("dfs"), 10);
-                }}
+                onClick={() => runTraversal("dfs")}
                 className="cursor-pointer border border-[#141414] bg-[#fcfbf7] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase text-[#141414] hover:bg-[#141414] hover:text-[#f8f6f0]"
               >
                 {t.runDfs}
@@ -725,7 +729,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
               <button
                 type="button"
                 onClick={() => {
-                  setTraversalKind(null);
+                  setTraversal(null);
                   setVisitedCount(0);
                 }}
                 className="cursor-pointer border border-[#c9c3b4] px-3 py-1.5 font-mono text-[11px] uppercase text-[#5c5850] hover:border-[#141414] hover:text-[#141414]"
@@ -739,8 +743,7 @@ export function TutorSketchpad3D({ locale }: { locale: Locale }) {
                 <span className="font-semibold uppercase text-[#5c5850]">
                   {t.traversalOrder} ({traversalKind?.toUpperCase()}):{" "}
                 </span>
-                {traversalOrder
-                  .slice(0, visitedCount)
+                {visited
                   .map((id) => TREE_NODES[id].label)
                   .join(" → ")}
               </p>

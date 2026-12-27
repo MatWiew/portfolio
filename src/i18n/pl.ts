@@ -248,12 +248,15 @@ export const pl = {
     success: "Wiadomość wysłana! Odpiszę tak szybko, jak to możliwe.",
     errorGeneric: "Nie udało się wysłać wiadomości. Napisz bezpośrednio na e-mail.",
     errorNotConfigured:
-      "Wysyłka formularza nie jest skonfigurowana w tym środowisku. Napisz bezpośrednio na kontakt@mateuszwiewiora.pl.",
+      "Formularz jest chwilowo niedostępny. Napisz bezpośrednio na e-mail.",
     errorRateLimit: "Wysłano zbyt wiele wiadomości w krótkim czasie. Odczekaj chwilę.",
+    errorTooLarge: "Wiadomość przekracza limit formularza. Skróć ją lub napisz bezpośrednio na e-mail.",
     validation: {
-      name: "Wpisz co najmniej 2 znaki.",
+      name: "Wpisz co najmniej 2 znaki w jednym wierszu.",
       email: "Podaj poprawny adres e-mail.",
       message: "Wiadomość powinna mieć co najmniej 10 znaków.",
+      tooLong: (limit: number) => `Wpisz maksymalnie ${limit} znaków.`,
+      messageLength: (count: number, limit: number) => `${count} / ${limit} znaków`,
     },
     directTitle: "Bezpośrednio",
     emailDirect: "kontakt@mateuszwiewiora.pl",
@@ -272,7 +275,7 @@ export const pl = {
     metaTitle: "Polityka prywatności — Mateusz Wiewióra",
     metaDescription:
       "Polityka prywatności i zasady przetwarzania danych osobowych (RODO) w serwisie mateuszwiewiora.pl.",
-    updated: "Ostatnia aktualizacja: 26 grudnia 2026",
+    updated: "Ostatnia aktualizacja: 27 grudnia 2026",
     heading: "Polityka prywatności",
     backHome: "← Powrót na stronę główną",
     sections: [
@@ -282,11 +285,11 @@ export const pl = {
       },
       {
         title: "2. Zakres i cel przetwarzania",
-        body: "Dane osobowe zbierane są wyłącznie w momencie dobrowolnego wysłania formularza kontaktowego (imię, adres e-mail, temat oraz treść wiadomości). Dane te są przetwarzane wyłącznie w celu udzielenia odpowiedzi na zapytanie (art. 6 ust. 1 lit. b oraz lit. f RODO).",
+        body: "Po wysłaniu formularza kontaktowego imię, adres e-mail, temat oraz treść wiadomości są przetwarzane w celu udzielenia odpowiedzi na zapytanie (art. 6 ust. 1 lit. b oraz lit. f RODO). Adres IP może być przetwarzany także w celu ochrony formularza przed spamem i nadmierną liczbą zgłoszeń (art. 6 ust. 1 lit. f RODO).",
       },
       {
         title: "3. Odbiorcy danych i hosting",
-        body: "Wiadomości z formularza kontaktowego przesyłane są za pomocą usługi Resend wyłącznie w celu dostarczenia ich na skrzynkę administratora. Strona jest hostowana w usłudze Vercel, która może przetwarzać standardowe logi techniczne serwera (np. adres IP, czas żądania, nagłówek przeglądarki) w celu zapewnienia bezpieczeństwa i ciągłości działania.",
+        body: "Resend dostarcza wiadomości z formularza na skrzynkę administratora. Vercel hostuje stronę i może przetwarzać logi techniczne, takie jak adres IP, czas żądania i nagłówek przeglądarki, w celu zapewnienia bezpieczeństwa i ciągłości działania. Upstash Redis przechowuje pseudonimowy identyfikator utworzony z adresu IP i licznik zgłoszeń na potrzeby ograniczania liczby wysyłek.",
       },
       {
         title: "4. Cookies i analityka",
@@ -294,7 +297,7 @@ export const pl = {
       },
       {
         title: "5. Okres przechowywania",
-        body: "Korespondencja wysłana przez formularz kontaktowy jest przechowywana wyłącznie przez czas potrzebny do obsługi zapytania i zakończenia wymiany wiadomości, chyba że dłuższy okres wynika z przepisów prawa.",
+        body: "Korespondencja wysłana przez formularz kontaktowy jest przechowywana przez czas potrzebny do obsługi zapytania i zakończenia wymiany wiadomości, chyba że dłuższy okres wynika z przepisów prawa. Aktywne wpisy licznika wysyłek wygasają po 10 minutach. Okres przechowywania logów technicznych zależy od konfiguracji hostingu.",
       },
       {
         title: "6. Prawa użytkownika (RODO)",

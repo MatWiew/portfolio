@@ -419,7 +419,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
           </Link>
 
           {/* Desktop Nav */}
-          <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
+          <nav aria-label={locale === "pl" ? "Główna" : "Primary"} className="hidden items-center gap-2 md:flex">
             {navItems.map((item) => {
               const active = isActive(item.href, item.match);
               const isWorldBtn =
@@ -473,8 +473,10 @@ export function SiteNav({ locale }: { locale: Locale }) {
                   }}
                   aria-current={active ? "page" : undefined}
                 >
-                  {isWorldBtn && item.worldId && !reduceMotion && (
-                    <NavPreSpill worldId={item.worldId} active={isSpilling} />
+                  {isWorldBtn && item.worldId && (
+                    <span className="contents motion-reduce:hidden">
+                      <NavPreSpill worldId={item.worldId} active={isSpilling} />
+                    </span>
                   )}
                   <span className="relative z-10">{item.label}</span>
                   {active && !isSpilling && (
@@ -494,14 +496,14 @@ export function SiteNav({ locale }: { locale: Locale }) {
             {/* Locale switcher */}
             <Link
               href={switchHref}
-              aria-label={`${dict.nav.langLabel}: ${otherLocale.toUpperCase()}`}
+              aria-label={`EN / PL — ${dict.nav.langLabel}: ${otherLocale.toUpperCase()}`}
               className="inline-flex h-8 items-center gap-1 border border-[var(--line)] px-2.5 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--fg)] transition-colors duration-150 hover:bg-[var(--accent)] hover:text-[var(--accent-fg)]"
             >
-              <span className={locale === "en" ? "underline underline-offset-4" : "opacity-55"}>
+              <span className={locale === "en" ? "underline underline-offset-4" : "opacity-75"}>
                 EN
               </span>
               <span className="opacity-40">/</span>
-              <span className={locale === "pl" ? "underline underline-offset-4" : "opacity-55"}>
+              <span className={locale === "pl" ? "underline underline-offset-4" : "opacity-75"}>
                 PL
               </span>
             </Link>
@@ -543,7 +545,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
             ref={sheetRef}
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
+            aria-label={locale === "pl" ? "Menu mobilne" : "Mobile navigation"}
             className="fixed inset-0 z-[80] flex flex-col md:hidden"
             style={{
               backgroundColor: "var(--bg)",
@@ -576,7 +578,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
               </button>
             </div>
 
-            <nav aria-label="Mobile primary" className="flex flex-1 flex-col gap-1 px-4 py-6">
+            <nav aria-label={locale === "pl" ? "Główna" : "Mobile primary"} className="flex flex-1 flex-col gap-1 px-4 py-6">
               {navItems.map((item) => {
                 const active = isActive(item.href, item.match);
                 const mobileSpill =
@@ -594,6 +596,7 @@ export function SiteNav({ locale }: { locale: Locale }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     data-spilling={isMobileSpilling ? "true" : undefined}
                     onPointerEnter={() => setHoveredMobileHref(item.href)}
                     onPointerLeave={() => setHoveredMobileHref(null)}

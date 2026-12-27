@@ -248,12 +248,15 @@ export const en = {
     success: "Message sent! I will get back to you soon.",
     errorGeneric: "Could not send message. Please email me directly.",
     errorNotConfigured:
-      "The contact form mailer is not configured in this environment. Please email kontakt@mateuszwiewiora.pl directly.",
+      "The contact form is temporarily unavailable. Please email me directly.",
     errorRateLimit: "Too many messages sent recently. Please wait a few minutes.",
+    errorTooLarge: "Your message exceeds the form limit. Shorten it or email me directly.",
     validation: {
-      name: "Please enter at least 2 characters.",
+      name: "Enter at least 2 characters on one line.",
       email: "Please enter a valid email address.",
       message: "Please write at least 10 characters.",
+      tooLong: (limit: number) => `Enter no more than ${limit} characters.`,
+      messageLength: (count: number, limit: number) => `${count} / ${limit} characters`,
     },
     directTitle: "Direct Channels",
     emailDirect: "kontakt@mateuszwiewiora.pl",
@@ -272,7 +275,7 @@ export const en = {
     metaTitle: "Privacy Policy — Mateusz Wiewióra",
     metaDescription:
       "Privacy policy and GDPR data processing terms for mateuszwiewiora.pl.",
-    updated: "Last updated: December 26, 2026",
+    updated: "Last updated: December 27, 2026",
     heading: "Privacy Policy",
     backHome: "← Back to home",
     sections: [
@@ -282,19 +285,19 @@ export const en = {
       },
       {
         title: "2. Scope and Purpose of Processing",
-        body: "Personal data is collected solely when you voluntarily submit the contact form (name, email address, selected topic, and message content). This data is processed exclusively to respond to your inquiry (Article 6(1)(b) and 6(1)(f) GDPR).",
+        body: "When you submit the contact form, your name, email address, selected topic, and message are processed to respond to your inquiry (Article 6(1)(b) and 6(1)(f) GDPR). Your IP address may also be used to protect the form from spam and excessive submissions (Article 6(1)(f) GDPR).",
       },
       {
         title: "3. Third-Party Processors",
-        body: "Contact form submissions are delivered by Resend (email delivery provider) strictly for forwarding your message to the controller's inbox. The website is hosted on Vercel, which processes standard technical server logs (such as IP address, timestamp, and user agent) to ensure security and reliability.",
+        body: "Resend delivers contact form submissions to the controller’s inbox. Vercel hosts the website and may process technical logs such as the IP address, request time, and user agent for security and reliability. Upstash Redis stores a pseudonymous identifier derived from the IP address and a submission counter to enforce the contact form limit.",
       },
       {
         title: "4. Cookies & Analytics",
-        body: "This website does not use Google Analytics, Microsoft Clarity, advertising trackers, or non-essential tracking cookies. Only strictly necessary technical mechanisms required to deliver the site and store your session preferences are used.",
+        body: "This website does not use Google Analytics, Microsoft Clarity, advertising trackers, or non-essential tracking cookies. It uses technical mechanisms needed to deliver and protect the website.",
       },
       {
         title: "5. Retention Period",
-        body: "Correspondence received through the contact form is kept only for as long as necessary to answer your inquiry and conclude any resulting communication, unless a longer period is required by law.",
+        body: "Correspondence received through the contact form is kept for as long as necessary to answer your inquiry and conclude any resulting communication, unless a longer period is required by law. Active submission counter entries expire after 10 minutes. Technical log retention depends on the hosting configuration.",
       },
       {
         title: "6. Your GDPR Rights",

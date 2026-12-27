@@ -2,9 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import {
   Archivo,
-  IBM_Plex_Mono,
   IBM_Plex_Sans,
-  Instrument_Serif,
   Newsreader,
 } from "next/font/google";
 import { MotionConfig } from "motion/react";
@@ -16,38 +14,24 @@ import "../globals.css";
 
 const archivo = Archivo({
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "700", "800", "900"],
+  weight: "variable",
   variable: "--font-archivo",
   display: "swap",
 });
 
 const plexSans = IBM_Plex_Sans({
   subsets: ["latin", "latin-ext"],
+  preload: false,
   weight: ["400", "500", "600", "700"],
   variable: "--font-plex-sans",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plex-mono",
-  display: "swap",
-});
-
 const newsreader = Newsreader({
   subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
+  preload: false,
   weight: ["400", "500", "600"],
   variable: "--font-newsreader",
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
-  weight: ["400"],
-  variable: "--font-instrument",
   display: "swap",
 });
 
@@ -146,9 +130,7 @@ export default async function LocaleLayout({
   const fontClasses = [
     archivo.variable,
     plexSans.variable,
-    plexMono.variable,
     newsreader.variable,
-    instrumentSerif.variable,
   ].join(" ");
 
   return (

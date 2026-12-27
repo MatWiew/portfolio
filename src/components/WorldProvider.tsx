@@ -11,9 +11,14 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useReducedMotion } from "motion/react";
-import { WorldFloodCanvas } from "./three/WorldFloodCanvas";
+import dynamic from "next/dynamic";
 import { SmoothScroll } from "./SmoothScroll";
-import { detectWebGLSupport } from "@/lib/threeUtils";
+import { detectWebGLSupport } from "@/lib/webgl";
+
+const WorldFloodCanvas = dynamic(
+  () => import("./three/WorldFloodCanvas").then((module) => module.WorldFloodCanvas),
+  { ssr: false }
+);
 
 let cachedWebGLSupport: boolean | null = null;
 function getCachedWebGLSupport(): boolean {

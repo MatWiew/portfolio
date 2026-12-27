@@ -1,15 +1,9 @@
-import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import { z } from "zod";
+import { readContactBody } from "@/lib/contact-body";
+import { checkContactRateLimit } from "@/lib/contact-rate-limit";
+import { contactSchema, getContactFieldErrors } from "@/lib/contact-schema";
 
-const contactSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  email: z.string().trim().email().max(180),
-  topic: z.enum(["job", "engineering", "tutoring", "other"]),
-  message: z.string().trim().min(10).max(4000),
-  website: z.string().max(200).optional(), // honeypot
-  locale: z.enum(["en", "pl"]).optional(),
-});
+export const runtime = "nodejs";
 
 const TOPIC_LABELS: Record<string, string> = {
   job: "Job / Internship",
@@ -18,37 +12,22 @@ const TOPIC_LABELS: Record<string, string> = {
   other: "Other",
 };
 
-// Best-effort in-memory rate limit: 5 requests / 10 min per IP
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT = 5;
-const rateBuckets = new Map<string, number[]>();
+const REQUEST_ERRORS = {
+  400: "Invalid JSON body",
+  413: "Request body too large",
+  415: "Content-Type must be application/json",
+};
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const history = (rateBuckets.get(ip) ?? []).filter(
-    (ts) => now - ts < RATE_WINDOW_MS
-  );
-  if (history.length >= RATE_LIMIT) {
-    rateBuckets.set(ip, history);
-    return true;
-  }
-  history.push(now);
-  rateBuckets.set(ip, history);
-  return false;
-}
-
-export async function POST(req: NextRequest) {
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+export async function POST(req: Request) {
+  const body = await readContactBody(req);
+  if ("status" in body) {
+    return Response.json({ error: REQUEST_ERRORS[body.status] }, { status: body.status });
   }
 
-  const parsed = contactSchema.safeParse(body);
+  const parsed = contactSchema.safeParse(body.data);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
+    return Response.json(
+      { error: "Validation failed", fields: getContactFieldErrors(parsed.error) },
       { status: 400 }
     );
   }
@@ -57,24 +36,28 @@ export async function POST(req: NextRequest) {
 
   // Honeypot triggered: silently accept without emailing
   if (website && website.trim().length > 0) {
-    return NextResponse.json({ ok: true }, { status: 200 });
-  }
-
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "unknown";
-
-  if (isRateLimited(ip)) {
-    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    return Response.json({ ok: true });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    return NextResponse.json(
+    return Response.json(
       { error: "Email service is not configured" },
       { status: 503 }
     );
+  }
+
+  try {
+    const limit = await checkContactRateLimit(req.headers);
+    if (!limit.allowed) {
+      return Response.json(
+        { error: "Too many requests" },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfter) } },
+      );
+    }
+  } catch {
+    console.error("[contact] Rate limiter unavailable");
+    return Response.json({ error: "Contact service unavailable" }, { status: 503 });
   }
 
   const to =
@@ -103,18 +86,20 @@ export async function POST(req: NextRequest) {
         "Message:",
         message,
       ].join("\n"),
-    });
+    }, { signal: AbortSignal.timeout(8000) });
 
     if (error) {
-      return NextResponse.json(
+      console.error("[contact] Email provider rejected the request");
+      return Response.json(
         { error: "Failed to send email" },
         { status: 502 }
       );
     }
 
-    return NextResponse.json({ ok: true }, { status: 200 });
+    return Response.json({ ok: true });
   } catch {
-    return NextResponse.json(
+    console.error("[contact] Email delivery request failed");
+    return Response.json(
       { error: "Unexpected mail error" },
       { status: 500 }
     );

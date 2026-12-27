@@ -13,7 +13,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 
   return (
     <footer
-      className="border-t py-8 transition-colors duration-300"
+      className="border-t py-8 transition-colors duration-300 motion-reduce:transition-none"
       style={{
         borderColor: "var(--line-soft)",
         color: "var(--muted)",

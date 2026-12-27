@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { Locale } from "@/content/types";
 import {
   CONTACT_EMAIL,
@@ -10,7 +10,15 @@ import {
   getDictionary,
 } from "@/i18n";
 
-export type ContactTopic = "job" | "engineering" | "tutoring" | "other";
+import {
+  CONTACT_LIMITS,
+  CONTACT_TOPICS,
+  contactSchema,
+  getContactFieldErrors,
+  type ContactField,
+  type ContactFieldErrors,
+  type ContactTopic,
+} from "@/lib/contact-schema";
 
 interface ContactFormProps {
   locale: Locale;
@@ -25,6 +33,8 @@ export function ContactForm({
 }: ContactFormProps) {
   const dict = getDictionary(locale);
   const c = dict.contact;
+  const formId = useId();
+  const errorColor = compact ? "#b42318" : "#f87171";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -32,23 +42,12 @@ export function ContactForm({
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
 
-  const [errors, setErrors] = useState<{
-    name?: string;
-    email?: string;
-    message?: string;
-  }>({});
+  const [errors, setErrors] = useState<ContactFieldErrors>({});
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
   >("idle");
   const [serverError, setServerError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-
-  const topics: { id: ContactTopic; label: string }[] = [
-    { id: "job", label: c.topics.job },
-    { id: "engineering", label: c.topics.engineering },
-    { id: "tutoring", label: c.topics.tutoring },
-    { id: "other", label: c.topics.other },
-  ];
 
   async function handleCopyEmail() {
     try {
@@ -60,22 +59,25 @@ export function ContactForm({
     }
   }
 
-  function validate() {
-    const next: typeof errors = {};
-    if (name.trim().length < 2) next.name = c.validation.name;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = c.validation.email;
-    }
-    if (message.trim().length < 10) next.message = c.validation.message;
+  function showFieldErrors(next: ContactFieldErrors) {
     setErrors(next);
-    return Object.keys(next).length === 0;
+    const first = (["name", "email", "message"] as const).find((field) => next[field]);
+    if (first) requestAnimationFrame(() => document.getElementById(`${formId}-${first}`)?.focus());
+    return Boolean(first);
+  }
+
+  function fieldError(field: ContactField) {
+    return errors[field] === "tooLong" ? c.validation.tooLong(CONTACT_LIMITS[field]) : c.validation[field];
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setServerError(null);
-    if (!validate()) {
-      setStatus("idle");
+    const parsed = contactSchema.safeParse({ name, email, topic, message, website, locale });
+    if (!parsed.success) {
+      const hasFieldErrors = showFieldErrors(getContactFieldErrors(parsed.error));
+      setStatus(hasFieldErrors ? "idle" : "error");
+      if (!hasFieldErrors) setServerError(c.errorGeneric);
       return;
     }
 
@@ -84,14 +86,8 @@ export function ContactForm({
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          topic,
-          message: message.trim(),
-          website,
-          locale,
-        }),
+        body: JSON.stringify(parsed.data),
+        signal: AbortSignal.timeout(15000),
       });
 
       if (res.ok) {
@@ -104,7 +100,12 @@ export function ContactForm({
       }
 
       setStatus("error");
-      if (res.status === 503) {
+      if (res.status === 400) {
+        const { fields } = await res.json() as { fields?: ContactFieldErrors };
+        if (!fields || !showFieldErrors(fields)) setServerError(c.errorGeneric);
+      } else if (res.status === 413) {
+        setServerError(c.errorTooLarge);
+      } else if (res.status === 503) {
         setServerError(c.errorNotConfigured);
       } else if (res.status === 429) {
         setServerError(c.errorRateLimit);
@@ -133,9 +134,9 @@ export function ContactForm({
       >
         {/* Honeypot */}
         <div className="hidden" aria-hidden="true">
-          <label htmlFor="contact-website">Website</label>
+          <label htmlFor={`${formId}-website`}>Website</label>
           <input
-            id="contact-website"
+            id={`${formId}-website`}
             name="website"
             type="text"
             tabIndex={-1}
@@ -148,17 +149,18 @@ export function ContactForm({
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label
-              htmlFor={`contact-name-${topic}`}
+              htmlFor={`${formId}-name`}
               className="mb-1.5 block font-mono text-[11px] font-semibold tracking-[0.1em] uppercase"
               style={{ color: "var(--fg)" }}
             >
               {c.nameLabel}
             </label>
             <input
-              id={`contact-name-${topic}`}
+              id={`${formId}-name`}
               type="text"
               autoComplete="name"
               required
+              maxLength={CONTACT_LIMITS.name}
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
@@ -171,28 +173,29 @@ export function ContactForm({
                 color: "var(--fg)",
               }}
               aria-invalid={Boolean(errors.name)}
-              aria-describedby={errors.name ? "err-name" : undefined}
+              aria-describedby={errors.name ? `${formId}-err-name` : undefined}
             />
             {errors.name && (
-              <p id="err-name" className="mt-1 font-mono text-xs text-red-500">
-                {errors.name}
+              <p id={`${formId}-err-name`} className="mt-1 font-mono text-xs" style={{ color: errorColor }}>
+                {fieldError("name")}
               </p>
             )}
           </div>
 
           <div>
             <label
-              htmlFor={`contact-email-${topic}`}
+              htmlFor={`${formId}-email`}
               className="mb-1.5 block font-mono text-[11px] font-semibold tracking-[0.1em] uppercase"
               style={{ color: "var(--fg)" }}
             >
               {c.emailLabel}
             </label>
             <input
-              id={`contact-email-${topic}`}
+              id={`${formId}-email`}
               type="email"
               autoComplete="email"
               required
+              maxLength={CONTACT_LIMITS.email}
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -205,11 +208,11 @@ export function ContactForm({
                 color: "var(--fg)",
               }}
               aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? "err-email" : undefined}
+              aria-describedby={errors.email ? `${formId}-err-email` : undefined}
             />
             {errors.email && (
-              <p id="err-email" className="mt-1 font-mono text-xs text-red-500">
-                {errors.email}
+              <p id={`${formId}-err-email`} className="mt-1 font-mono text-xs" style={{ color: errorColor }}>
+                {fieldError("email")}
               </p>
             )}
           </div>
@@ -224,14 +227,14 @@ export function ContactForm({
             {c.topicLabel}
           </legend>
           <div className="flex flex-wrap gap-2">
-            {topics.map((t) => {
-              const selected = topic === t.id;
+            {CONTACT_TOPICS.map((id) => {
+              const selected = topic === id;
               return (
                 <button
-                  key={t.id}
+                  key={id}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => setTopic(t.id)}
+                  onClick={() => setTopic(id)}
                   className="border px-3 py-1.5 font-mono text-xs tracking-[0.04em] transition-colors duration-150"
                   style={{
                     borderColor: selected ? "var(--accent)" : "var(--line-soft)",
@@ -239,7 +242,7 @@ export function ContactForm({
                     color: selected ? "var(--accent-fg)" : "var(--fg)",
                   }}
                 >
-                  {t.label}
+                  {c.topics[id]}
                 </button>
               );
             })}
@@ -249,15 +252,16 @@ export function ContactForm({
         {/* Message */}
         <div>
           <label
-            htmlFor={`contact-message-${topic}`}
+            htmlFor={`${formId}-message`}
             className="mb-1.5 block font-mono text-[11px] font-semibold tracking-[0.1em] uppercase"
             style={{ color: "var(--fg)" }}
           >
             {c.messageLabel}
           </label>
           <textarea
-            id={`contact-message-${topic}`}
+            id={`${formId}-message`}
             required
+            maxLength={CONTACT_LIMITS.message}
             rows={compact ? 4 : 5}
             value={message}
             onChange={(e) => {
@@ -272,13 +276,16 @@ export function ContactForm({
               color: "var(--fg)",
             }}
             aria-invalid={Boolean(errors.message)}
-            aria-describedby={errors.message ? "err-message" : undefined}
+            aria-describedby={errors.message ? `${formId}-err-message` : `${formId}-message-limit`}
           />
           {errors.message && (
-            <p id="err-message" className="mt-1 font-mono text-xs text-red-500">
-              {errors.message}
+            <p id={`${formId}-err-message`} className="mt-1 font-mono text-xs" style={{ color: errorColor }}>
+              {fieldError("message")}
             </p>
           )}
+          <p id={`${formId}-message-limit`} className={message ? "mt-1 text-right font-mono text-xs text-[var(--muted)]" : "sr-only"}>
+            {c.validation.messageLength(message.length, CONTACT_LIMITS.message)}
+          </p>
         </div>
 
         {/* Submit & live status */}
@@ -301,7 +308,14 @@ export function ContactForm({
               <span style={{ color: "var(--fg)" }}>{c.success}</span>
             )}
             {status === "error" && serverError && (
-              <span className="text-red-500">{serverError}</span>
+              <span style={{ color: errorColor }}>
+                {serverError}{" "}
+                {serverError !== c.errorRateLimit && (
+                  <a className="underline underline-offset-2" href={`mailto:${CONTACT_EMAIL}`}>
+                    {CONTACT_EMAIL}
+                  </a>
+                )}
+              </span>
             )}
           </div>
         </div>

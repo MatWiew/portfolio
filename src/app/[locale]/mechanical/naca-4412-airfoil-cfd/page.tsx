@@ -113,11 +113,11 @@ export default async function AirfoilCfdPage({
           <h2 className="mb-4 font-mono text-xs font-semibold tracking-[0.12em] uppercase text-[#ff4d00]">
             {a.resultsTitle}
           </h2>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={a.resultsTitle}>
             <table className="w-full min-w-[640px] border-collapse font-mono text-xs">
               <thead>
                 <tr className="border-b-2 border-white/25 text-left uppercase text-[#9ea4ac]">
-                  <th className="py-3 pr-4">Variant</th>
+                  <th className="py-3 pr-4">{locale === "pl" ? "Wariant" : "Variant"}</th>
                   <th className="py-3 pr-4">F_L [N]</th>
                   <th className="py-3 pr-4">F_D [N]</th>
                   <th className="py-3 pr-4">C_L</th>

@@ -12,9 +12,7 @@
 
   --font-archivo: var(--font-archivo);
   --font-plex-sans: var(--font-plex-sans);
-  --font-plex-mono: var(--font-plex-mono);
   --font-newsreader: var(--font-newsreader);
-  --font-instrument: var(--font-instrument);
 }
 
 :root {

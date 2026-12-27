@@ -1,24 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
-import { buildHyperCpuAssembly } from "@/lib/cpu3d";
 import { generateNaca4, nacaToSvgPath } from "@/lib/naca";
-import { buildNacaWingGeometry, createPressureShaderMaterial } from "@/lib/naca3d";
-import {
-  attachOrbitDrag,
-  createCarbonWeaveTexture,
-  createStudioEnvironment,
-  detectWebGLSupport,
-  disposeObject3D,
-  getCappedPixelRatio,
-  isMobileViewport,
-  observeScrollProgress,
-  prefersReducedMotion,
-  stepCriticallyDamped,
-} from "@/lib/threeUtils";
+
+import { useSceneRuntime } from "./useSceneRuntime";
 import { useWorld } from "../WorldProvider";
 
 export type StageMode = "mech" | "it" | "tutor";
@@ -45,8 +33,8 @@ export function HubMorphStage({
   const [manualMode, setManualMode] = useState<StageMode | null>(null);
   const [wireframe, setWireframe] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const { runtime, ready, setReady, setFailed } = useSceneRuntime(hostRef);
+  const fallbackMode = !runtime;
 
   // Clear manual pill override when user scrolls onto a different world card
   const lastScrollModeRef = useRef<StageMode>(scrollMode);
@@ -86,11 +74,21 @@ export function HubMorphStage({
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    if (prefersReducedMotion() || !detectWebGLSupport()) {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
-      return () => window.clearTimeout(id);
-    }
+    if (!host || !runtime) return;
+    const {
+      THREE,
+      attachOrbitDrag,
+      createCarbonWeaveTexture,
+      createStudioEnvironment,
+      disposeObject3D,
+      getCappedPixelRatio,
+      isMobileViewport,
+      observeScrollProgress,
+      stepCriticallyDamped,
+      buildHyperCpuAssembly,
+      buildNacaWingGeometry,
+      createPressureShaderMaterial,
+    } = runtime;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -100,7 +98,7 @@ export function HubMorphStage({
         powerPreference: "high-performance",
       });
     } catch {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
+      const id = window.setTimeout(() => setFailed(true), 0);
       return () => window.clearTimeout(id);
     }
 
@@ -521,7 +519,7 @@ export function HubMorphStage({
         host.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [runtime, setFailed, setReady]);
 
   const haloColor =
     activeMode === "mech"
@@ -550,14 +548,31 @@ export function HubMorphStage({
               viewBox="0 0 420 180"
               className="h-auto w-full max-w-[360px]"
               role="img"
-              aria-label={dict.hub.stage.fallbackCaption}
+              aria-label={dict.hub.stage.modes[activeMode]}
             >
+              {activeMode === "it" ? (
+                <g transform="translate(210 90) scale(1 .52) rotate(45)" stroke="#709aff" fill="#102457">
+                  {[32, 16, 0].map((offset) => (
+                    <rect key={offset} x={-82 + offset} y={-82 + offset} width="164" height="164" rx="8" strokeWidth="2" />
+                  ))}
+                  {[-59, 3].flatMap((x) => [-59, 3].map((y) => (
+                    <rect key={x + ":" + y} x={x} y={y} width="56" height="56" fill="#2458cd" />
+                  )))}
+                </g>
+              ) : activeMode === "tutor" ? (
+                <g fill="none" stroke="#f8f6f0" strokeWidth="1.6">
+                  <path d="M210 12 104 78 210 166 316 78Z M210 12 186 112 210 166 M104 78 186 112 316 78" />
+                  <path d="M104 78 236 54 316 78 M210 12 236 54 210 166" strokeDasharray="5 5" />
+                  <path d="M136 58 228 41 284 58 194 82Z" stroke="#ff7040" fill="#ff4d0033" />
+                </g>
+              ) : (
               <path
                 d={fallbackPath}
                 fill="rgba(255,77,0,0.22)"
                 stroke="#ff4d00"
                 strokeWidth="2.2"
               />
+              )}
             </svg>
           </div>
         )}
@@ -570,7 +585,7 @@ export function HubMorphStage({
           const modeAccent =
             mode === "mech" ? "#ff4d00" : mode === "it" ? "#0044ff" : "#f8f6f0";
           const modeText =
-            mode === "tutor" && isActive ? "#0a0a0a" : isActive ? "#ffffff" : "#b8b8b8";
+            mode !== "it" && isActive ? "#0a0a0a" : isActive ? "#ffffff" : "#b8b8b8";
           return (
             <button
               key={mode}

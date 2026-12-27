@@ -1,35 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { airfoilVariants } from "@/content/airfoil/data";
 import type { Locale } from "@/content/types";
 import { getDictionary } from "@/i18n";
 import { generateNaca4, nacaToSvgPath } from "@/lib/naca";
-import {
-  buildNacaWingGeometry,
-  createPressureShaderMaterial,
-  interpolateAirfoilTelemetry,
-} from "@/lib/naca3d";
-import {
-  attachOrbitDrag,
-  createCarbonWeaveTexture,
-  createStudioEnvironment,
-  detectWebGLSupport,
-  disposeObject3D,
-  getCappedPixelRatio,
-  isMobileViewport,
-  observeScrollProgress,
-  prefersReducedMotion,
-} from "@/lib/threeUtils";
+import { interpolateAirfoilTelemetry } from "@/lib/telemetry";
+import { useSceneRuntime } from "./useSceneRuntime";
 
 type SurfaceMode = "pbr" | "pressure" | "wireframe";
 
 const fallback0 = generateNaca4({ inverted: true, aoaDeg: 0, samples: 56 });
-const fallback10 = generateNaca4({ inverted: true, aoaDeg: 10, samples: 56 });
 const fallback20 = generateNaca4({ inverted: true, aoaDeg: 20, samples: 56 });
 const fPath0 = nacaToSvgPath(fallback0.outline, 680, 260, 48, true);
-const fPath10 = nacaToSvgPath(fallback10.outline, 680, 260, 48, true);
 const fPath20 = nacaToSvgPath(fallback20.outline, 680, 260, 48, true);
 
 export function WindTunnel3D({
@@ -47,8 +31,8 @@ export function WindTunnel3D({
   const [velocity, setVelocity] = useState<30 | 60>(30);
   const [surfaceMode, setSurfaceMode] = useState<SurfaceMode>("pressure");
   const [paused, setPaused] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [fallbackMode, setFallbackMode] = useState(false);
+  const { runtime, ready, setReady, setFailed } = useSceneRuntime(hostRef);
+  const fallbackMode = !runtime;
 
   const aoaRef = useRef(aoa);
   const velRef = useRef(velocity);
@@ -72,6 +56,10 @@ export function WindTunnel3D({
     pausedRef.current = paused;
   }, [paused]);
 
+  const profile = useMemo(() => nacaToSvgPath(
+    generateNaca4({ inverted: true, aoaDeg: aoa, samples: 56 }).outline, 680, 260, 48, true
+  ), [aoa]);
+
   const telemetry = useMemo(
     () => interpolateAirfoilTelemetry(aoa, velocity),
     [aoa, velocity]
@@ -79,11 +67,19 @@ export function WindTunnel3D({
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    if (prefersReducedMotion() || !detectWebGLSupport()) {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
-      return () => window.clearTimeout(id);
-    }
+    if (!host || !runtime) return;
+    const {
+      THREE,
+      attachOrbitDrag,
+      createCarbonWeaveTexture,
+      createStudioEnvironment,
+      disposeObject3D,
+      getCappedPixelRatio,
+      isMobileViewport,
+      observeScrollProgress,
+      buildNacaWingGeometry,
+      createPressureShaderMaterial,
+    } = runtime;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -93,7 +89,7 @@ export function WindTunnel3D({
         powerPreference: "high-performance",
       });
     } catch {
-      const id = window.setTimeout(() => setFallbackMode(true), 0);
+      const id = window.setTimeout(() => setFailed(true), 0);
       return () => window.clearTimeout(id);
     }
 
@@ -495,7 +491,7 @@ export function WindTunnel3D({
         host.removeChild(renderer.domElement);
       }
     };
-  }, [compact]);
+  }, [compact, runtime, setFailed, setReady]);
 
   const applyPreset = (id: "v1" | "v2" | "v3" | "v4") => {
     const preset = airfoilVariants.find((v) => v.id === id);
@@ -514,16 +510,16 @@ export function WindTunnel3D({
 
         {(!ready || fallbackMode) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-            <svg viewBox="0 0 680 260" className="h-auto w-full max-w-[640px]">
+            <svg role="img" aria-label={`NACA 4412 · ${aoa}° · ${velocity} m/s`} viewBox="0 0 680 260" className="h-auto w-full max-w-[640px]">
               <path d={fPath20} fill="rgba(250,204,21,0.06)" stroke="#facc15" strokeWidth="1.2" strokeDasharray="4 4" />
               <path d={fPath0} fill="rgba(232,232,230,0.08)" stroke="#e8e8e6" strokeWidth="1.6" />
-              <path d={fPath10} fill="rgba(255,77,0,0.18)" stroke="#ff4d00" strokeWidth="2.4" />
+              <path d={profile} fill="rgba(255,77,0,0.18)" stroke="#ff4d00" strokeWidth="2.4" />
             </svg>
           </div>
         )}
 
         {/* Top-left minimal F1 Spectral Cp color legend */}
-        {surfaceMode === "pressure" && (
+        {!fallbackMode && surfaceMode === "pressure" && (
           <div className="pointer-events-none absolute left-0 top-2 flex items-center gap-2 border border-white/12 bg-[#0d0f13]/68 px-2.5 py-1.5 font-mono text-[10px] text-[#d6dce5] backdrop-blur-md">
             <span className="text-[#9ea4ac]">Cp</span>
             <span>+1.0</span>
@@ -636,7 +632,7 @@ export function WindTunnel3D({
             <span className="self-center pl-0.5 font-mono text-[9px] text-[#9ea4ac]">m/s</span>
           </div>
 
-          <div className="flex gap-1 border-l border-white/12 pl-2">
+          <div hidden={fallbackMode} className="flex gap-1 border-l border-white/12 pl-2">
             {(["pressure", "pbr", "wireframe"] as SurfaceMode[]).map((mode) => {
               const active = surfaceMode === mode;
               const shortText =
