@@ -29,6 +29,8 @@ test("enforces the production contact limit and delegates accepted mail to Resen
     VERCEL: "1",
     UPSTASH_REDIS_REST_URL: redisUrl,
     UPSTASH_REDIS_REST_TOKEN: "test-token",
+    KV_REST_API_URL: redisUrl,
+    KV_REST_API_TOKEN: "test-token",
     CONTACT_RATE_LIMIT_SECRET: "a".repeat(32),
     RESEND_API_KEY: "re_local_testing",
     RESEND_BASE_URL: "https://resend.example.invalid",
@@ -90,6 +92,10 @@ test("enforces the production contact limit and delegates accepted mail to Resen
     expect((await submit(6)).status).toBe(503);
     Reflect.deleteProperty(process.env, "UPSTASH_REDIS_REST_TOKEN");
     expect((await submit(7)).status).toBe(503);
+    simulateRedisFailure = false;
+    expect((await submit(8)).status).toBe(503);
+    Reflect.deleteProperty(process.env, "UPSTASH_REDIS_REST_URL");
+    expect((await submit(9)).status).toBe(429);
     expect(sentMail).toHaveLength(5);
   } finally {
     for (const [name, value] of originalEnv) {

@@ -47,8 +47,10 @@ function getClientKey(headers: Headers, secret: string): string {
 }
 
 export async function checkContactRateLimit(headers: Headers): Promise<RateLimit> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Keep each endpoint paired with its own token, including on partial configuration.
+  const direct = process.env.UPSTASH_REDIS_REST_URL || process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = direct ? process.env.UPSTASH_REDIS_REST_URL : process.env.KV_REST_API_URL;
+  const token = direct ? process.env.UPSTASH_REDIS_REST_TOKEN : process.env.KV_REST_API_TOKEN;
   const secret = process.env.CONTACT_RATE_LIMIT_SECRET;
   if (!url && !token && !secret && process.env.NODE_ENV !== "production") {
     return checkLocalLimit();

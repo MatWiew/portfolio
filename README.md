@@ -40,7 +40,7 @@ All portfolio data lives in `src/content/`:
 
 1. Push the repository to GitHub and import it in Vercel.
 2. Add environment variables from `.env.example`:
-   - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` from an Upstash Redis database with write and EVAL access
+   - Vercel Marketplace supplies `KV_REST_API_URL` and `KV_REST_API_TOKEN` when you connect Upstash for Redis. For direct configuration use `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` instead. The direct pair takes precedence. Write and EVAL access are required.
    - `CONTACT_RATE_LIMIT_SECRET` (generate a random secret of at least 32 characters and keep it server-side)
    - `RESEND_API_KEY` (required for sending contact form emails)
    - `CONTACT_TO` (optional, defaults to `kontakt@mateuszwiewiora.pl`)
