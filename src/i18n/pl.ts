@@ -20,7 +20,6 @@ export const pl = {
     role: "Inżynieria mechaniczna i inżynieria oprogramowania",
     intro:
       "Student Mechaniki i Budowy Maszyn na AGH, certyfikowany Technik Programista oraz web developer.",
-    location: "Kraków",
     exploreWorlds: "Wybierz obszar",
     stage: {
       modes: {

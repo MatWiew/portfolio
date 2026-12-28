@@ -85,11 +85,6 @@ export function HomeSpatialShowcase({ locale }: { locale: Locale }) {
       {/* LEFT COLUMN: 100% Unobstructed Hero + Stacked 3 World Cards */}
       <div className="lg:col-span-6">
         <section className="animate-rise flex flex-col justify-center py-8 sm:py-10 lg:min-h-[calc(100dvh-5rem)] lg:py-12">
-          <div className="mb-5 flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[#b8b8b8]">
-            <span className="inline-block h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden="true" />
-            <span>{dict.hub.location}</span>
-          </div>
-
           <h1
             className="bg-gradient-to-b from-white via-[#e6e6e6] to-[#9b9b9b] bg-clip-text text-[clamp(3.0rem,6.4vw,5.6rem)] font-black leading-[0.88] tracking-[-0.035em] uppercase text-transparent"
             style={{ fontFamily: "var(--font-archivo), sans-serif" }}

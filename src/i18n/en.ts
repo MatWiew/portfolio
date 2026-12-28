@@ -20,7 +20,6 @@ export const en = {
     role: "Software & Mechanical Engineering",
     intro:
       "Mechanical Engineering student at AGH Krakow, certified IT Technician, and web developer.",
-    location: "Kraków",
     exploreWorlds: "Select Domain",
     stage: {
       modes: {
