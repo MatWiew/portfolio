@@ -87,7 +87,7 @@ export function HomeSpatialShowcase({ locale }: { locale: Locale }) {
         <section className="animate-rise flex flex-col justify-center py-8 sm:py-10 lg:min-h-[calc(100dvh-5rem)] lg:py-12">
           <div className="mb-5 flex items-center gap-2 font-mono text-[11px] tracking-[0.1em] uppercase text-[#b8b8b8]">
             <span className="inline-block h-2 w-2 rounded-full bg-[#4ade80]" aria-hidden="true" />
-            <span>{dict.hub.status}</span>
+            <span>{dict.hub.location}</span>
           </div>
 
           <h1

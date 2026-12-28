@@ -15,13 +15,8 @@ export function CredentialsSection({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#cfcfcf] sm:text-sm">
           {certificates.map((cert) => (
-            <li key={cert.id} className="inline-flex items-baseline gap-2">
-              <span className="font-semibold text-[#f2f2f2]">
-                {cert.title[locale]}
-              </span>
-              <span className="font-mono text-[11px] text-[#9a9a9a]">
-                {cert.code ?? cert.date}
-              </span>
+            <li key={cert.id} className="font-semibold text-[#f2f2f2]">
+              {cert.title[locale]}
             </li>
           ))}
         </ul>

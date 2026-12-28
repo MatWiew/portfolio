@@ -16,7 +16,6 @@ export const certificates: Certificate[] = [
       en: "Covers troubleshooting, networking, operating systems, system administration, and security fundamentals.",
       pl: "Obejmuje diagnostykę, sieci komputerowe, systemy operacyjne, administrację systemami oraz podstawy bezpieczeństwa.",
     },
-    code: "CERT-01",
   },
   {
     id: "it-technician",
@@ -31,7 +30,6 @@ export const certificates: Certificate[] = [
       en: "Polish state vocational qualification covering software development, web technologies, databases, and IT systems.",
       pl: "Państwowa kwalifikacja zawodowa obejmująca programowanie, technologie webowe, bazy danych i systemy informatyczne.",
     },
-    code: "QUAL-02",
   },
 ];
 

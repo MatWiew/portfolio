@@ -60,5 +60,4 @@ export interface Certificate {
   date?: string;
   type: Localized;
   details: Localized;
-  code?: string;
 }
